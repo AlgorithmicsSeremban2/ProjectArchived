@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Struggle Royale</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg: #ffe5ec; --pink: #ff85a1; --blue: #a2d2ff; --danger: #ff4757;
+            --hunger-color: #ff9f43; --energy-color: #feca57; --boredom-color: #54a0ff;
+        }
+        
+        body { background: var(--bg); font-family: 'Quicksand', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; overflow: hidden; }
+
+        .full-overlay { position: fixed; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; transition: 0.5s; }
+        #setup-overlay { background: rgba(162, 210, 255, 0.95); z-index: 300; }
+
+        .egg { width: 200px; cursor: pointer; transition: transform 0.1s; user-select: none; }
+        @keyframes shake { 0% { transform: rotate(0); } 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+        .cracking { animation: shake 0.1s linear infinite; }
+        
+        .color-picker { margin-top: 20px; display: flex; gap: 10px; }
+        .color-swatch { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        .pet-container { background: white; width: 340px; padding: 25px; border-radius: 40px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); text-align: center; position: relative; }
+        .timer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 4px 20px; border-radius: 20px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+
+        .pet-display { background: #fdf2f5; border-radius: 30px; padding: 20px; margin: 15px 0; border: 3px dashed #ffc2d1; position: relative; min-height: 160px; display: flex; align-items: center; justify-content: center; }
+        #pet-img { width: 140px; transition: filter 0.3s, transform 0.3s; }
+
+        .stats-container { margin-top: 15px; text-align: left; }
+        .stat-label { font-size: 11px; font-weight: bold; display: flex; justify-content: space-between; margin-bottom: 2px; color: #555; }
+        .bar-outer { height: 12px; background: #eee; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+        .fill { height: 100%; transition: width 0.3s linear; }
+
+        /* Updated grid to support 3 buttons on the top row */
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        button { border: none; padding: 12px; border-radius: 20px; cursor: pointer; font-weight: 700; background: var(--blue); color: white; transition: 0.2s; font-size: 13px; }
+        button:active { transform: scale(0.95); }
+
+        /* Updated to span all 3 columns */
+        #btn-decay { grid-column: span 3; background: #57606f; margin-top: 5px; font-size: 12px; padding: 10px; }
+
+        .modal { background: white; padding: 30px; border-radius: 30px; width: 280px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 2px solid #eee; box-sizing: border-box; font-family: inherit; }
+        
+        .hidden { display: none !important; }
+        .particle { position: absolute; left: 50%; top: 40%; font-size: 40px; pointer-events: none; animation: floatUp 0.6s forwards; z-index: 10; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-100px); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="egg-overlay" class="full-overlay">
+    <h2 style="color: var(--pink);">Pick a Color & Tap to Hatch!</h2>
+    <img id="egg-target" class="egg" src="/static/pets/egg.png" alt="Egg" onclick="tapEgg()">
+    
+    <div class="color-picker">
+        <div class="color-swatch" style="background: #ff85a1;" onclick="setHue(0)"></div>
+        <div class="color-swatch" style="background: #a2d2ff;" onclick="setHue(200)"></div>
+        <div class="color-swatch" style="background: #be9eff;" onclick="setHue(270)"></div>
+        <div class="color-swatch" style="background: #9effb6;" onclick="setHue(120)"></div>
+        <div class="color-swatch" style="background: #ffeb9e;" onclick="setHue(45)"></div>
+    </div>
+    <p id="egg-hint" style="font-weight: bold; color: #777; margin-top: 20px;">Taps remaining: <span id="tap-count">5</span></p>
+</div>
+
+<div id="setup-overlay" class="full-overlay hidden">
+    <div class="modal">
+        <h2 style="color:var(--pink)">Name Your Cat</h2>
+        <input type="text" id="in-name" placeholder="Pet Name">
+        <input type="text" id="in-food" placeholder="Favorite Food">
+        <input type="text" id="in-toy" placeholder="Favorite Toy">
+        <button onclick="startGame()" style="width:100%; background: var(--pink); margin-top:10px;">ADOPT CAT</button>
+    </div>
+</div>
+
+<div class="pet-container">
+    <div class="timer"><span id="ui-timer">0</span>s SURVIVED</div>
+    <h1 id="ui-name" style="margin:10px 0 0 0; font-size:26px; color:#57606f;">Pet</h1>
+
+    <div class="pet-display">
+        <img id="pet-img" src="/static/pets/cat.png" alt="Cat">
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-label"><span>HUNGER</span><span id="val-hunger">100</span></div>
+        <div class="bar-outer"><div id="bar-hunger" class="fill" style="background: var(--hunger-color)"></div></div>
+
+        <div class="stat-label"><span>ENERGY</span><span id="val-energy">100</span></div>
+        <div class="bar-outer"><div id="bar-energy" class="fill" style="background: var(--energy-color)"></div></div>
+
+        <div class="stat-label"><span>BOREDOM</span><span id="val-boredom">0</span></div>
+        <div class="bar-outer"><div id="bar-boredom" class="fill" style="background: var(--boredom-color)"></div></div>
+    </div>
+
+    <!-- Updated controls layout with Sleep button -->
+    <div class="btn-group" id="controls">
+        <button onclick="doAction('feed')" id="btn-feed">Feed</button>
+        <button onclick="doAction('play')" id="btn-play">Play</button>
+        <button onclick="doAction('sleep')" id="btn-sleep">Sleep</button>
+        <button onclick="socket.send(JSON.stringify({action: 'cycle_decay'}))" id="btn-decay">Speed: x1</button>
+    </div>
+
+    <div id="death-screen" class="hidden">
+        <h2 style="color:var(--danger)">GAME OVER</h2>
+        <p>Your cat has passed away.</p>
+        <button onclick="location.reload()" style="background:#333; width:100%">RETRY</button>
+    </div>
+</div>
+
+<script>
+    let socket;
+    let selectedHue = 200;
+
+    function setHue(hue) {
+        selectedHue = hue;
+        document.getElementById('egg-target').style.filter = `hue-rotate(${hue}deg)`;
+        document.getElementById('pet-img').style.filter = `hue-rotate(${hue}deg)`;
+    }
+
+    function connect() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        socket = new WebSocket(`${protocol}//${window.location.host}/pet/ws`);
+        socket.onmessage = (event) => {
+            const res = JSON.parse(event.data);
+            updateUI(res.data);
+        };
+    }
+
+    function tapEgg() {
+        const egg = document.getElementById('egg-target');
+        egg.classList.add('cracking');
+        setTimeout(() => egg.classList.remove('cracking'), 100);
+        socket.send(JSON.stringify({ action: "hatch" }));
+    }
+
+    function startGame() {
+        socket.send(JSON.stringify({
+            action: "setup",
+            name: document.getElementById('in-name').value || "Mochi",
+            fav_food: document.getElementById('in-food').value || "Fish",
+            fav_toy: document.getElementById('in-toy').value || "Laser",
+            hue: selectedHue,
+            decay: 1.2
+        }));
+    }
+
+    // Updated doAction to handle the new Sleep functionality
+    function doAction(type) {
+        let emoji = '✨';
+        if (type === 'feed') emoji = '🐟';
+        if (type === 'play') emoji = '🧶';
+        if (type === 'sleep') emoji = '💤';
+        
+        spawnIcon(emoji);
+        socket.send(JSON.stringify({ action: type }));
+    }
+
+    function updateUI(data) {
+        if (!data) return;
+
+        const eggOverlay = document.getElementById('egg-overlay');
+        const setupOverlay = document.getElementById('setup-overlay');
+        
+        document.getElementById('tap-count').innerText = data.egg_taps;
+
+        if (data.is_hatched) {
+            eggOverlay.classList.add('hidden');
+            if (data.name === "Egg") {
+                setupOverlay.classList.remove('hidden');
+            } else {
+                setupOverlay.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('ui-name').innerText = data.name;
+        document.getElementById('ui-timer').innerText = data.survival_seconds;
+        
+        document.getElementById('bar-hunger').style.width = data.hunger + "%";
+        document.getElementById('bar-energy').style.width = data.energy + "%";
+        document.getElementById('bar-boredom').style.width = data.boredom + "%";
+        
+        document.getElementById('val-hunger').innerText = Math.round(data.hunger);
+        document.getElementById('val-energy').innerText = Math.round(data.energy);
+        document.getElementById('val-boredom').innerText = Math.round(data.boredom);
+
+        // Keep the UI names relatively short so they fit in the new 3-column layout
+        document.getElementById('btn-feed').innerText = data.fav_food || "Feed";
+        document.getElementById('btn-play').innerText = data.fav_toy || "Play";
+
+        // Update Speed Button
+        const decayBtn = document.getElementById('btn-decay');
+        decayBtn.innerText = `Speed: x${data.decay_multiplier}`;
+        decayBtn.style.background = data.decay_multiplier === 4 ? '#ff4757' : 
+                                   data.decay_multiplier === 2 ? '#ffa502' : '#57606f';
+
+        const petImg = document.getElementById('pet-img');
+        petImg.style.filter = `hue-rotate(${data.hue}deg)`;
+
+        if (!data.is_alive && data.name !== "Egg") {
+            petImg.style.filter = `hue-rotate(${data.hue}deg) grayscale(1) rotate(180deg)`;
+            document.getElementById('controls').classList.add('hidden');
+            document.getElementById('death-screen').classList.remove('hidden');
+        } else {
+            document.getElementById('controls').classList.remove('hidden');
+            document.getElementById('death-screen').classList.add('hidden');
+        }
+    }
+
+    function spawnIcon(emoji) {
+        const icon = document.createElement('div');
+        icon.className = 'particle';
+        icon.innerText = emoji;
+        icon.style.left = (Math.random() * 40 + 30) + "%";
+        document.querySelector('.pet-container').appendChild(icon);
+        setTimeout(() => icon.remove(), 600);
+    }
+
+    connect();
+</script>
+</body>
+</html>

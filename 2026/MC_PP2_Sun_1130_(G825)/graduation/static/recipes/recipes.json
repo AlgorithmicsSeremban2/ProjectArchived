@@ -1,0 +1,241 @@
+{
+  "recipes": [
+    {
+      "name": "Pancakes",
+      "servings": 4,
+      "prep_time": "10 mins",
+      "cook_time": "15 mins",
+      "ingredients": [
+        "2 cups flour",
+        "1.5 cups milk",
+        "2 eggs",
+        "2 tbsp sugar",
+        "50g melted butter"
+      ],
+      "steps": [
+        "Sift flour and sugar together in a large bowl.",
+        "Make a well in the center and add milk, melted butter, and egg; mix until smooth.",
+        "Heat a lightly oiled griddle or pan over medium-high heat. Pour approximately 1/4 cup for each pancake.",
+        "Cook until bubbles form and edges are dry (2-3 mins). Flip and cook until golden brown."
+      ],
+      "image_url": "https://eggs.ca/wp-content/uploads/2024/06/fluffy-pancakes-1664x832-1.jpg"
+    },
+    {
+      "name": "Spaghetti Bolognese",
+      "servings": 2,
+      "prep_time": "5 mins",
+      "cook_time": "20 mins",
+      "ingredients": [
+        "200g pasta",
+        "250g minced beef",
+        "1 cup tomato sauce",
+        "1 small onion"
+      ],
+      "steps": [
+        "Cook pasta in salted boiling water according to package instructions.",
+        "In a separate pan, brown the beef with diced onion until no longer pink.",
+        "Add tomato sauce to the beef, season with salt/pepper, and simmer for 10 mins.",
+        "Drain pasta and toss with the sauce."
+      ],
+      "image_url": "https://ichef.bbci.co.uk/food/ic/food_16x9_1600/recipes/spaghetti_bolognese_43191_16x9.jpg"
+    },
+    {
+      "name": "Avocado Toast",
+      "servings": 1,
+      "prep_time": "5 mins",
+      "cook_time": "2 mins",
+      "ingredients": [
+        "2 slices bread",
+        "1 ripe avocado",
+        "Pinch of salt",
+        "Black pepper"
+      ],
+      "steps": [
+        "Toast the bread slices until golden and crisp.",
+        "Mash the avocado in a small bowl with salt and pepper.",
+        "Spread the mash generously over the toast and serve immediately."
+      ],
+      "image_url": "https://www.rootsandradishes.com/wp-content/uploads/2017/08/avocado-toast-with-everything-bagel-seasoning-feat.jpg"
+    },
+    {
+      "name": "Cheese Omelette",
+      "servings": 1,
+      "prep_time": "2 mins",
+      "cook_time": "5 mins",
+      "ingredients": [
+        "3 eggs",
+        "1/2 cup shredded cheese",
+        "1 tbsp butter",
+        "Pinch of salt"
+      ],
+      "steps": [
+        "Beat eggs with salt in a bowl until combined.",
+        "Melt butter in a non-stick pan over medium heat.",
+        "Pour in eggs. When they start to set, sprinkle cheese over one half.",
+        "Fold the omelette in half and cook for 1 more minute until cheese melts."
+      ],
+      "image_url": "https://stordfkenticomedia.blob.core.windows.net/df-us/rms/media/recipemediafiles/recipe%20images%20and%20files/retail/desktop%20(600x600)/2025/april/2025_retail_classic-cheese-omelet_600x600.webp?ext=.webp"
+    },
+    {
+      "name": "Ramen",
+      "servings": 1,
+      "prep_time": "5 mins",
+      "cook_time": "10 mins",
+      "ingredients": [
+        "1 pack noodles",
+        "2 eggs",
+        "1 tbsp chilli-garlic paste",
+        "1 tsp sesame oil"
+      ],
+      "steps": [
+        "Cook noodles in boiling water for 3 minutes. Drain most of the water.",
+        "Boil eggs for 6-7 minutes for a soft yolk, then peel and halve.",
+        "Mix chilli-garlic paste and sesame oil into the noodles.",
+        "Top with eggs and serve hot."
+      ],
+      "image_url": "https://assets.bonappetit.com/photos/5e3c7a3c866b940008106763/4:3/w_4640,h_3480,c_limit/HLY-Veggie-Ramen-16x9.jpg"
+    },
+    {
+      "name": "Cheese Pizza",
+      "servings": 2,
+      "prep_time": "15 mins",
+      "cook_time": "12 mins",
+      "ingredients": [
+        "Pizza dough",
+        "1/2 cup tomato sauce",
+        "2 cups mozzarella cheese",
+        "Dried oregano"
+      ],
+      "steps": [
+        "Preheat oven to 220°C.",
+        "Roll out dough and spread tomato sauce evenly.",
+        "Cover with cheese and a sprinkle of oregano.",
+        "Bake for 10-12 minutes until the crust is golden and cheese is bubbly."
+      ],
+      "image_url": "https://kitchenatics.com/wp-content/uploads/2020/09/Cheese-pizza-1.jpg"
+    },
+    {
+      "name": "Sushi",
+      "servings": 2,
+      "prep_time": "20 mins",
+      "cook_time": "20 mins",
+      "ingredients": [
+        "2 cups sushi rice",
+        "Seaweed sheets (Nori)",
+        "4 crab sticks",
+        "1 cucumber"
+      ],
+      "steps": [
+        "Cook sushi rice and season with vinegar. Let it cool.",
+        "Place Nori on a bamboo mat and spread rice thinly across it.",
+        "Place sliced crab sticks and cucumber in the center.",
+        "Roll tightly using the mat, then slice into 8 pieces."
+      ],
+      "image_url": "https://www.justonecookbook.com/wp-content/uploads/2020/01/Sushi-Rolls-Maki-Sushi-%E2%80%93-Hosomaki-1117-I.jpg"
+    },
+    {
+      "name": "Chocolate Cake",
+      "servings": 8,
+      "prep_time": "15 mins",
+      "cook_time": "35 mins",
+      "ingredients": [
+        "2 cups flour",
+        "3/4 cup cocoa powder",
+        "2 cups sugar",
+        "2 eggs",
+        "1 cup milk"
+      ],
+      "steps": [
+        "Preheat oven to 180°C. Grease a cake pan.",
+        "Whisk dry ingredients, then stir in wet ingredients until smooth.",
+        "Pour into the pan and bake for 30-35 minutes.",
+        "Let cool before frosting or serving."
+      ],
+      "image_url": "https://sallysbakingaddiction.com/wp-content/uploads/2013/04/triple-chocolate-cake-4.jpg"
+    },
+    {
+      "name": "Greek Salad",
+      "servings": 2,
+      "prep_time": "15 mins",
+      "cook_time": "0 mins",
+      "ingredients": [
+        "3 tomatoes",
+        "1 cucumber",
+        "1 red onion",
+        "100g feta cheese",
+        "Handful of Kalamata olives",
+        "2 tbsp olive oil"
+      ],
+      "steps": [
+        "Roughly chop tomatoes, cucumber, and red onion into bite-sized pieces.",
+        "Place vegetables in a large bowl and toss gently.",
+        "Top with a whole block of feta cheese (or cubes) and olives.",
+        "Drizzle with extra virgin olive oil and sprinkle with dried oregano."
+      ],
+      "image_url": "https://www.mediterraneanliving.com/wp-content/uploads/2019/04/Greek-Salad-Horizontal.jpg"
+    },
+    {
+      "name": "Grilled Salmon",
+      "servings": 2,
+      "prep_time": "10 mins",
+      "cook_time": "12 mins",
+      "ingredients": [
+        "2 salmon fillets",
+        "1 lemon",
+        "2 cloves garlic",
+        "1 tbsp olive oil",
+        "Fresh dill",
+        "Salt and pepper"
+      ],
+      "steps": [
+        "Pat salmon fillets dry and season with salt, pepper, and minced garlic.",
+        "Heat olive oil in a pan over medium-high heat.",
+        "Place salmon skin-side down and sear for 5-6 minutes until skin is crispy.",
+        "Flip and cook for another 3-5 minutes. Squeeze fresh lemon juice over the top before serving."
+      ],
+      "image_url": "https://www.thecookierookie.com/wp-content/uploads/2023/05/grilled-salmon-recipe-2.jpg"
+    },
+    {
+      "name": "Classic Guacamole",
+      "servings": 4,
+      "prep_time": "10 mins",
+      "cook_time": "0 mins",
+      "ingredients": [
+        "3 ripe avocados",
+        "1 lime",
+        "1/2 cup diced onion",
+        "1/4 cup fresh cilantro",
+        "1 jalapeno",
+        "Salt"
+      ],
+      "steps": [
+        "Mash avocados in a medium bowl until they reach your desired consistency.",
+        "Stir in the diced onion, cilantro, and finely chopped jalapeno.",
+        "Add lime juice and salt to taste.",
+        "Serve immediately with corn chips or as a topping for tacos."
+      ],
+      "image_url": "https://www.downshiftology.com/wp-content/uploads/2019/04/Guacamole-main-1.jpg"
+    },
+    {
+      "name": "Beef Tacos",
+      "servings": 3,
+      "prep_time": "15 mins",
+      "cook_time": "15 mins",
+      "ingredients": [
+        "500g ground beef",
+        "6 taco shells",
+        "1 tbsp taco seasoning",
+        "Shredded lettuce",
+        "1 cup cheddar cheese",
+        "Sour cream"
+      ],
+      "steps": [
+        "Brown the ground beef in a skillet over medium heat. Drain excess fat.",
+        "Add taco seasoning and a splash of water; simmer for 5 minutes.",
+        "Warm the taco shells in the oven for 2-3 minutes.",
+        "Fill shells with beef and top with lettuce, cheese, and a dollop of sour cream."
+      ],
+      "image_url": "https://danosseasoning.com/wp-content/uploads/2022/03/Beef-Tacos-768x1024.jpg"
+    }
+  ]
+}

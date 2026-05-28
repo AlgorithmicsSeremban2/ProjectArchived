@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Finder Pro</title>
+    <style>
+        :root {
+            --neon-pink: #ff69b4;
+            --hot-pink: #ff1493;
+            --dark-bg: #0a0a0a;
+            --card-bg: #161616;
+            --text-gray: #b0b0b0;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #fff;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        h1 {
+            color: var(--hot-pink);
+            font-size: clamp(2rem, 5vw, 3rem);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(255, 20, 147, 0.4);
+            margin: 0;
+        }
+
+        .search-wrapper {
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 50px;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 14px 25px;
+            border-radius: 100px;
+            border: 1px solid var(--neon-pink);
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.1);
+            transition: 0.3s;
+        }
+
+        .search-container:focus-within {
+            box-shadow: 0 0 25px rgba(255, 20, 147, 0.4);
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            margin-left: 10px;
+        }
+
+        #results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-pink);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .img-container {
+            height: 200px;
+            background: #000;
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+            transition: 0.5s;
+        }
+
+        .card:hover .img-container img { opacity: 1; }
+
+        .card-content { padding: 24px; flex-grow: 1; }
+
+        .card-content h3 { margin: 0 0 15px 0; color: #fff; font-size: 1.5rem; }
+
+        .label {
+            color: var(--neon-pink);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .card-content p { font-size: 0.95rem; color: var(--text-gray); margin-bottom: 20px; }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            color: var(--text-gray);
+            border: 1px dashed var(--neon-pink);
+            border-radius: 20px;
+        }
+
+        #sentinel { width: 100%; height: 20px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>💊 Medicine Finder</h1>
+        </header>
+
+        <div class="search-wrapper">
+            <div class="search-container">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Search by name or symptoms..." autocomplete="off">
+            </div>
+        </div>
+
+        <div id="results"></div>
+        <div id="sentinel"></div>
+    </div>
+
+    <script>
+        const resultsDiv = document.getElementById("results");
+        const searchInput = document.getElementById("searchInput");
+        const sentinel = document.getElementById("sentinel");
+
+        // --- State Management ---
+        let skip = 0;
+        const LIMIT = 6;
+        let currentQuery = "";
+        let isLoading = false;
+        let hasMore = true;
+        let searchTimeout = null;
+
+        // --- UI Helpers ---
+        const createCard = (med) => {
+            const fallbackImg = 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZThidnptNDZoY3RrbjJjbmFvcHhpcmFmaG1mMTRsdHlpM2RvdjRpcSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NsDgJPXkk5CK7pPYkJ/giphy.gif';
+            const sideEffects = med.side_effects || med["side-effects"] || "None reported.";
+            
+            return `
+                <article class="card">
+                    <div class="img-container">
+                        <img src="${med.url || fallbackImg}" alt="${med.name}" loading="lazy">
+                    </div>
+                    <div class="card-content">
+                        <h3>${med.name}</h3>
+                        <span class="label">Indications</span>
+                        <p>${med.uses}</p>
+                        <span class="label">Adverse Effects</span>
+                        <p>${sideEffects}</p>
+                    </div>
+                </article>`;
+        };
+
+        // --- Data Fetching ---
+        async function fetchMedicines(isNewSearch = false) {
+            if (isLoading || (!hasMore && !isNewSearch)) return;
+            
+            isLoading = true;
+            if (isNewSearch) {
+                skip = 0;
+                resultsDiv.innerHTML = ""; 
+                hasMore = true;
+            }
+
+            try {
+                const response = await fetch(
+                    `/medicine/api?name=${encodeURIComponent(currentQuery)}&skip=${skip}&limit=${LIMIT}`
+                );
+                const data = await response.json();
+
+                if (data.length < LIMIT) hasMore = false;
+                
+                if (data.length > 0) {
+                    const html = data.map(med => createCard(med)).join('');
+                    resultsDiv.insertAdjacentHTML('beforeend', html);
+                    skip += LIMIT;
+                } else if (isNewSearch) {
+                    resultsDiv.innerHTML = `<div class="no-results"><p>No medicines found matching your search.</p></div>`;
+                }
+            } catch (err) {
+                console.error("Fetch error:", err);
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        // --- Intersection Observer (Infinite Scroll) ---
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && hasMore && !isLoading) {
+                fetchMedicines();
+            }
+        }, { rootMargin: '200px' });
+
+        observer.observe(sentinel);
+
+        // --- Event Listeners ---
+        searchInput.addEventListener("input", (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentQuery = e.target.value.trim();
+                fetchMedicines(true);
+            }, 300);
+        });
+
+        // Initial Load
+        fetchMedicines(true);
+    </script>
+</body>
+</html>

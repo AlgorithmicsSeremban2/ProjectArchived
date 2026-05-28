@@ -1,0 +1,144 @@
+[
+  {
+    "name": "Paracetamol",
+    "uses": "Pain relief and fever reduction",
+    "side-effects": "Rare allergic reactions and severe skin reactions",
+    "url": "/static/medicines/pill3.jpg"
+  },
+  {
+    "name": "Ibuprofen",
+    "uses": "Pain relief, inflammation reduction, and fever reduction",
+    "side-effects": "Stomach irritation, dizziness, and rare allergic reactions",
+    "url": "/static/medicines/pill2.jpg"
+  },
+  {
+    "name": "Aspirin",
+    "uses": "Pain relief, inflammation reduction, and blood thinning",
+    "side-effects": "Stomach ulcers, bleeding risk, and allergic reactions",
+    "url": "/static/medicines/pills1.jpeg"
+  },
+  {
+    "name": "Amoxicillin",
+    "uses": "Treatment of bacterial infections",
+    "side-effects": "Nausea, diarrhea, and allergic reactions",
+    "url": "/static/medicines/pill5.avif"
+  },
+  {
+    "name": "Cetirizine",
+    "uses": "Relief of allergy symptoms",
+    "side-effects": "Drowsiness, dry mouth, and fatigue",
+    "url": "/static/medicines/pill4.jpg"
+  },
+  {
+    "name": "Loratadine",
+    "uses": "Relief of allergy symptoms",
+    "side-effects": "Headache, dry mouth, and fatigue"
+  },
+  {
+    "name": "Omeprazole",
+    "uses": "Reduction of stomach acid and treatment of acid reflux",
+    "side-effects": "Headache, abdominal pain, and nausea"
+  },
+  {
+    "name": "Salbutamol",
+    "uses": "Relief of asthma symptoms and bronchospasm",
+    "side-effects": "Tremors, nervousness, and increased heart rate"
+  },
+  {
+    "name": "Simvastatin",
+    "uses": "Lowering cholesterol levels",
+    "side-effects": "Muscle pain, liver issues, and digestive problems"
+  },
+  {
+    "name": "Loratadine",
+    "uses": "Relief of allergy symptoms",
+    "side-effects": "Headache, dry mouth, and fatigue",
+    "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=640"
+  },
+  {
+    "name": "Metformin",
+    "uses": "Control of blood sugar levels in type 2 diabetes",
+    "side-effects": "Nausea, diarrhea, and stomach upset",
+    "url": "https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=640"
+  },
+  {
+    "name": "Naproxen",
+    "uses": "Relief of pain and inflammation from arthritis and menstrual cramps",
+    "side-effects": "Heartburn, stomach pain, and headache"
+  },
+  {
+    "name": "Lisinopril",
+    "uses": "Treatment of high blood pressure and heart failure",
+    "side-effects": "Cough, dizziness, and headache"
+  },
+  {
+    "name": "Atorvastatin",
+    "uses": "Lowering high cholesterol and reducing risk of heart disease",
+    "side-effects": "Joint pain, diarrhea, and muscle soreness"
+  },
+  {
+    "name": "Levothyroxine",
+    "uses": "Treatment of hypothyroidism (underactive thyroid)",
+    "side-effects": "Weight loss, tremors, and heat sensitivity"
+  },
+  {
+    "name": "Amlodipine",
+    "uses": "Treatment of high blood pressure and chest pain (angina)",
+    "side-effects": "Swelling of ankles or feet, dizziness, and palpitations"
+  },
+  {
+    "name": "Gabapentin",
+    "uses": "Treatment of nerve pain and seizures",
+    "side-effects": "Drowsiness, dizziness, and fatigue",
+    "url": "https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&q=80&w=640"
+  },
+  {
+    "name": "Metoprolol",
+    "uses": "Treatment of high blood pressure and chest pain",
+    "side-effects": "Slow heart rate, fatigue, and lightheadedness",
+    "url": "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?auto=format&fit=crop&q=80&w=640"
+  },
+  {
+    "name": "Losartan",
+    "uses": "Management of high blood pressure and kidney protection in diabetes",
+    "side-effects": "Upper respiratory infection, dizziness, and back pain",
+    "url": "https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=640"
+  },
+  {
+    "name": "Sertraline",
+    "uses": "Treatment of depression, anxiety, and OCD",
+    "side-effects": "Nausea, insomnia, and dry mouth",
+    "url": "https://images.unsplash.com/photo-1585435557343-3b092031a831?auto=format&fit=crop&q=80&w=640"
+  },
+  {
+    "name": "Pantoprazole",
+    "uses": "Treatment of GERD and stomach acid issues",
+    "side-effects": "Headache, diarrhea, and gas",
+    "url": "https://images.unsplash.com/photo-1547489432-cf93fa6c71ee?auto=format&fit=crop&q=80&w=640"
+  },
+  {
+    "name": "Prednisone",
+    "uses": "Reduction of inflammation and immune system suppression",
+    "side-effects": "Increased appetite, mood changes, and high blood sugar"
+  },
+  {
+    "name": "Furosemide",
+    "uses": "Treatment of fluid retention (edema) and swelling",
+    "side-effects": "Increased urination, thirst, and muscle cramps"
+  },
+  {
+    "name": "Hydrochlorothiazide",
+    "uses": "Treatment of high blood pressure and edema",
+    "side-effects": "Dizziness, headache, and sun sensitivity"
+  },
+  {
+    "name": "Azithromycin",
+    "uses": "Treatment of various bacterial infections (Z-Pak)",
+    "side-effects": "Diarrhea, nausea, and abdominal pain"
+  },
+  {
+    "name": "Warfarin",
+    "uses": "Prevention of blood clots and stroke",
+    "side-effects": "Easy bruising, bleeding, and headache"
+  }
+]

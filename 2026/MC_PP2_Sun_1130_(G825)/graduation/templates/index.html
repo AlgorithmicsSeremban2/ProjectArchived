@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Pro 26 Graduations</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Color Variables --- */
+        :root {
+            --red: #BA0C2F;
+            --orange: #FF5800;
+            --blue: #0033A0;
+            --green: #009B48;
+            --yellow: #FFD100;
+            --purple: #ff00ee;
+            --white: #FFFFFF;
+            --black: #111111;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--black);
+            color: var(--white);
+            padding-bottom: 100px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* --- Hero Section (Kept Exactly as You Liked It) --- */
+        .hero {
+            padding: 100px 0 60px 0;
+            border-bottom: 5px solid var(--white);
+            background-color: var(--black);
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 0.9;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            max-width: 600px;
+            color: var(--white);
+            text-transform: uppercase;
+        }
+
+        /* --- Portfolio Stack Layout --- */
+        .portfolio-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+            margin-top: 60px;
+        }
+
+        /* --- New Asymmetric Row Card Design --- */
+        .portfolio-card {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr; /* Image is slightly wider than text */
+            background: var(--black);
+            border: 4px solid var(--white);
+            overflow: hidden;
+            box-shadow: 12px 12px 0px var(--white);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* Responsive shift for smaller screens */
+        @media (max-width: 850px) {
+            .portfolio-card {
+                grid-template-columns: 1fr;
+            }
+            .card-image {
+                height: 300px !important;
+                border-right: none !important;
+                border-bottom: 4px solid var(--white);
+            }
+        }
+
+        .portfolio-card:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 18px 18px 0px var(--white);
+        }
+
+        /* --- Image Column --- */
+        .card-image {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            border-right: 4px solid var(--white);
+            position: relative;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(120%);
+            transition: filter 0.3s ease, transform 0.5s ease;
+        }
+
+        .portfolio-card:hover .card-image img {
+            filter: grayscale(0%) contrast(100%);
+            transform: scale(1.02);
+        }
+
+        /* --- Content Column --- */
+        .card-body {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* Pushes CTA to the bottom */
+            background-color: #1a1a1a;
+        }
+
+        .card-info h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .card-info p {
+            font-size: 1.1rem;
+            color: #cccccc;
+            line-height: 1.5;
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        /* --- Big Blocky CTA Buttons --- */
+        .cta-btn {
+            display: block;
+            text-decoration: none;
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-align: center;
+            border: 4px solid var(--white);
+            color: var(--white);
+            background-color: transparent;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+        }
+
+        /* --- Assigning Colors dynamically to borders/buttons on hover --- */
+        
+        /* Red Card Hover effects */
+        .card-red:hover { border-color: var(--red); box-shadow: 18px 18px 0px var(--red); }
+        .card-red:hover .card-image { border-color: var(--red); }
+        .card-red .cta-btn:hover { background-color: var(--red); border-color: var(--red); color: var(--white); }
+        
+        /* Orange Card Hover effects */
+        .card-orange:hover { border-color: var(--orange); box-shadow: 18px 18px 0px var(--orange); }
+        .card-orange:hover .card-image { border-color: var(--orange); }
+        .card-orange .cta-btn:hover { background-color: var(--orange); border-color: var(--orange); color: var(--white); }
+
+        /* Blue Card Hover effects */
+        .card-blue:hover { border-color: var(--blue); box-shadow: 18px 18px 0px var(--blue); }
+        .card-blue:hover .card-image { border-color: var(--blue); }
+        .card-blue .cta-btn:hover { background-color: var(--blue); border-color: var(--blue); color: var(--white); }
+
+        /* Green Card Hover effects */
+        .card-green:hover { border-color: var(--green); box-shadow: 18px 18px 0px var(--green); }
+        .card-green:hover .card-image { border-color: var(--green); }
+        .card-green .cta-btn:hover { background-color: var(--green); border-color: var(--green); color: var(--white); }
+
+        /* Yellow Card Hover effects */
+        .card-yellow:hover { border-color: var(--yellow); box-shadow: 18px 18px 0px var(--yellow); }
+        .card-yellow:hover .card-image { border-color: var(--yellow); }
+        .card-yellow .cta-btn:hover { background-color: var(--yellow); border-color: var(--yellow); color: var(--black); }
+
+        /* Purple Card Hover effects */
+        .card-purple:hover { border-color: var(--purple); box-shadow: 18px 18px 0px var(--purple); }
+        .card-purple:hover .card-image { border-color: var(--purple); }
+        .card-purple .cta-btn:hover { background-color: var(--purple); border-color: var(--purple); color: var(--black); }
+
+        /* --- Footer --- */
+        footer {
+            margin-top: 120px;
+            padding: 40px 0;
+            border-top: 5px solid var(--white);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section (Kept exactly the same) -->
+    <header class="hero">
+        <div class="container">
+            <h1>Congrats<br>Graduates</h1>
+            <p>A showcase of innovative web platforms, creative media, and engineering projects built by our graduates.</p>
+        </div>
+    </header>
+
+    <!-- Main Stack Content -->
+    <main class="container">
+        <section class="portfolio-stack">
+            
+            <!-- Portfolio Item 1: RED -->
+            <div class="portfolio-card card-red">
+                <div class="card-image">
+                    <img src="/static/portfolios/jewel.png" alt="Jewel">
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <h2>Jewel Ishani Sanker </h2>
+                        <p>I build machine learning models that are as precise as math and as playful as a sketch. Currently experimenting with neural networks and whimsical UI.</p>
+                    </div>
+                    <a href="/jewel" target="_blank" class="cta-btn">View Live Portfolio &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Portfolio Item 2: ORANGE -->
+            <div class="portfolio-card card-orange">
+                <div class="card-image">
+                    <img src="/static/portfolios/micah.png" alt="Web Engineering">
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <h2>Micah Goh Yih Feng</h2>
+                        <p>Developing immersive, interactive 3D graphics and animations.</p>
+                    </div>
+                    <a href="/micah" target="_blank" class="cta-btn">View Live Portfolio &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Portfolio Item 3: BLUE -->
+            <div class="portfolio-card card-yellow">
+                <div class="card-image">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZwT_cO-5NQOr1qHQisljjlPn9EgC-F-6xvQ&s" alt="Visual Arts">
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <h2>Lee Jing Yang</h2>
+                        <p>A responsive web application featuring advanced text editing, page formatting, and clean UI structure.</p>
+                    </div>
+                    <a href="/jingyang" target="_blank" class="cta-btn">View Live Portfolio &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Portfolio Item 4: GREEN -->
+            <div class="portfolio-card card-green">
+                <div class="card-image">
+                    <img src="/static/portfolios/maegnah.jpg" alt="Technical Blog">
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <h2>Maegnah Nanthakumar</h2>
+                        <p>A streamlined search tool utilizing RESTful API integration to fetch and display real-time medical data.</p>
+                    </div>
+                    <a href="/maegnah" target="_blank" class="cta-btn">View Live Portfolio &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Portfolio Item 5: YELLOW -->
+            <div class="portfolio-card card-blue">
+                <div class="card-image">
+                    <img src="/static/portfolios/mira.png" alt="E-Commerce">
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <h2>Mira Kunalan</h2>
+                        <p>A data-driven web app demonstrating robust database management, filtering, and efficient query handling.</p>
+                    </div>
+                    <a href="/mira" target="_blank" class="cta-btn">View Live Portfolio &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Portfolio Item 6: Purple -->
+            <div class="portfolio-card card-purple">
+                <div class="card-image">
+                    <img src="/static/portfolios/neha.png" alt="E-Commerce">
+                </div>
+                <div class="card-body">
+                    <div class="card-info">
+                        <h2>Neha Kunalan</h2>
+                        <p>A live-updating application built using WebSockets and short-polling for seamless, instant data synchronization.</p>
+                    </div>
+                    <a href="/neha" target="_blank" class="cta-btn">View Live Portfolio &rarr;</a>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; Algorithmics Graduate 2026.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

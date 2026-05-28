@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>67 Notes</title>
+    <style>
+        :root { 
+            --bg: #ddd; 
+            --ui: #ffffff; 
+            --accent: #007bff; 
+            --shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        body { 
+            margin: 0; 
+            background: var(--bg); 
+            font-family: sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+        
+        #toolbar { 
+            background: var(--ui); 
+            padding: 10px 20px; 
+            display: flex; 
+            gap: 15px; 
+            align-items: center; 
+            border-bottom: 1px solid #ccc; 
+            z-index: 10; 
+        }
+
+        .group { display: flex; align-items: center; gap: 10px; border-right: 1px solid #eee; padding-right: 15px; }
+        
+        button { 
+            background: #f8f9fa; 
+            border: 1px solid #ccc; 
+            padding: 8px 14px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 14px; 
+        }
+        
+        button.active { background: var(--accent); color: white; border-color: var(--accent); }
+        
+        #canvas-container { 
+            flex-grow: 1; 
+            position: relative; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 20px; 
+            overflow: hidden; 
+        }
+
+        canvas { 
+            background: white; 
+            box-shadow: var(--shadow);
+            border-radius: 4px;
+            cursor: crosshair;
+        }
+        
+        #tempTextInput { position: fixed; background: white; border: 1px solid var(--accent); outline: none; padding: 2px; z-index: 1000; }
+        .back-btn { background: #333 !important; color: white !important; }
+        .clear-btn { background: #dc3545 !important; color: white !important; }
+        .save-btn { background: #28a745 !important; color: white !important; margin-left: auto; }
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="toolbar">
+    <button class="back-btn" onclick="window.location.href='/jingyang'">← Back</button>
+    <div class="group">
+        <button id="penTool" class="tool-btn active">Pen</button>
+        <button id="highlighterTool" class="tool-btn">Highlighter</button>
+        <button id="textTool" class="tool-btn">Text</button>
+        <button id="eraserTool" class="tool-btn">Eraser</button>
+    </div>
+    <div class="group">
+        <input type="color" id="colorPicker" value="#000000">
+        <input type="range" id="sizePicker" min="1" max="50" value="3">
+    </div>
+    <div class="group">
+        <button class="clear-btn" onclick="clearCanvas()">🗑️ Clear</button>
+        <input type="file" id="fileInput" accept="image/*">
+        <button onclick="document.getElementById('fileInput').click()">📂 Open</button>
+    </div>
+    <button id="downloadBtn" class="save-btn">📥 Download PNG</button>
+</div>
+
+<div id="canvas-container">
+    <canvas id="noteCanvas"></canvas>
+</div>
+
+<script>
+    const canvas = document.getElementById('noteCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvas-container');
+    const colorPicker = document.getElementById('colorPicker');
+    const sizePicker = document.getElementById('sizePicker');
+    const fileInput = document.getElementById('fileInput');
+
+    let drawing = false;
+    let currentMode = 'pen';
+    let lastX = 0, lastY = 0;
+
+    function init() {
+        const containerWidth = container.clientWidth - 40;
+        const containerHeight = container.clientHeight - 40;
+
+        // Save state before resizing
+        const tempImage = canvas.toDataURL();
+        
+        // 4:3 Ratio Math
+        let targetWidth, targetHeight;
+        if (containerWidth / containerHeight > 6 / 7) {
+            targetHeight = containerHeight;
+            targetWidth = containerHeight * (6 / 7);
+        } else {
+            targetWidth = containerWidth;
+            targetHeight = containerWidth * (7 / 6);
+        }
+
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = tempImage;
+    }
+
+    function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+        };
+    }
+
+    canvas.onmousedown = (e) => {
+        const coords = getCoords(e);
+        if (currentMode === 'text') {
+            if (document.getElementById('tempTextInput')) return;
+            const input = document.createElement('input');
+            input.id = 'tempTextInput';
+            const fontSize = parseInt(sizePicker.value) + 12;
+            input.style.left = e.clientX + 'px';
+            input.style.top = (e.clientY - fontSize/2) + 'px';
+            input.style.fontSize = fontSize + 'px';
+            input.style.color = colorPicker.value;
+            document.body.appendChild(input);
+            setTimeout(() => input.focus(), 0);
+            input.onkeydown = (ik) => { if(ik.key === 'Enter') input.blur(); };
+            input.onblur = () => {
+                if (input.value) {
+                    ctx.globalAlpha = 1.0;
+                    ctx.fillStyle = colorPicker.value;
+                    ctx.font = `${fontSize}px Arial`;
+                    ctx.fillText(input.value, coords.x, coords.y + (fontSize/4));
+                }
+                document.body.removeChild(input);
+            };
+            return;
+        }
+        drawing = true;
+        [lastX, lastY] = [coords.x, coords.y];
+    };
+
+    window.onmouseup = () => { drawing = false; };
+
+    canvas.onmousemove = (e) => {
+        if (!drawing) return;
+        const coords = getCoords(e);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(coords.x, coords.y);
+
+        if (currentMode === 'eraser') {
+            ctx.strokeStyle = 'white';
+            ctx.globalAlpha = 1.0;
+            ctx.lineWidth = sizePicker.value * 5;
+        } else if (currentMode === 'highlighter') {
+            ctx.strokeStyle = colorPicker.value;
+            ctx.globalAlpha = 0.2;
+            ctx.lineWidth = sizePicker.value * 4;
+        } else {
+            ctx.strokeStyle = colorPicker.value;
+            ctx.globalAlpha = 1.0;
+            ctx.lineWidth = sizePicker.value;
+        }
+
+        ctx.stroke();
+        [lastX, lastY] = [coords.x, coords.y];
+    };
+
+    function clearCanvas() {
+        if(confirm("Clear the entire canvas?")) {
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    document.getElementById('downloadBtn').onclick = () => {
+        const link = document.createElement('a');
+        link.download = 'notes.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    };
+
+    fileInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (f) => {
+            const img = new Image();
+            img.onload = () => {
+                const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
+                ctx.drawImage(img, 0, 0, img.width * ratio, img.height * ratio);
+            };
+            img.src = f.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentMode = btn.id.replace('Tool', '');
+        }
+    });
+
+    window.onload = init;
+    window.onresize = init;
+</script>
+</body>
+</html>

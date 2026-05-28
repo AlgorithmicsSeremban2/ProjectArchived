@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micah's Cozy Cube</title>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        :root {
+            --soft-pink: #ffb7c5;
+            --cream: #fffaf0;
+            --warm-brown: #5d4037;
+            --clay-orange: #ff8b6a;
+            --mint: #b2e2f2;
+            --berry: #d4a5a5;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--cream);
+            background-image: radial-gradient(#ffe4e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--warm-brown);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header { padding: 20px; text-align: center; }
+        h1 { margin: 0; font-size: 2rem; letter-spacing: -1px; }
+
+        .scramble-container {
+            margin: 10px auto;
+            max-width: 600px;
+            text-align: center;
+            padding: 0 20px;
+            display: flex; /* Centers children and handles spacing better */
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .scramble-data {
+            font-family: 'Courier New', Courier, monospace;
+            background: #fff;
+            padding: 12px 20px;
+            border-radius: 15px;
+            border: 2px solid var(--soft-pink);
+            font-size: 0.9rem;
+            box-shadow: 0 4px 0 var(--soft-pink);
+            word-break: break-word;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            user-select: none; /* Prevents accidental text highlighting while clicking */
+        }
+
+        /* Visual feedback on click */
+        .scramble-data:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--soft-pink);
+        }
+
+        /* Optional: change border color on hover */
+        .scramble-data:hover {
+            filter: brightness(0.98);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            gap: 15px;
+        }
+
+        #player-container { width: 300px; height: 300px; }
+        twisty-player { width: 100%; height: 100%; --background: none; }
+
+        .video-controls {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--clay-orange);
+        }
+
+        .step-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 2px solid white;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            color: white;
+            font-family: inherit;
+        }
+
+        .btn-generate { background: var(--clay-orange); box-shadow: 0 4px 0 #d96e4f; }
+        .btn-mix { background: var(--berry); box-shadow: 0 4px 0 #b38888; }
+        .btn-solve { background: var(--mint); color: var(--warm-brown); box-shadow: 0 4px 0 #89c0d1; }
+        .btn-step { background: white; color: var(--warm-brown); border: 2px solid var(--soft-pink); font-size: 1.2rem; padding: 5px 15px;}
+        
+        .btn-icon {
+            background: white;
+            border: 2px solid var(--soft-pink);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-play {
+            background: #5d9cec;
+            box-shadow: 0 4px 0 #4a89dc;
+            display: inline-flex;
+            padding: 8px 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-play .icon-pause {
+            display: none;
+        }
+        .btn-play.playing {
+            background: var(--berry); /* Optional: Change color when playing */
+            box-shadow: 0 4px 0 #b38888;
+        }
+        .btn-play.playing .icon-play {
+            display: none;
+        }
+        .btn-play.playing .icon-pause {
+            display: inline-block;
+        }
+
+        button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.1) !important; }
+
+        select {
+            padding: 8px;
+            border-radius: 15px;
+            border: 2px solid var(--soft-pink);
+            background: white;
+            font-weight: bold;
+            color: var(--warm-brown);
+        }
+
+        .hint-text { font-size: 0.8rem; margin-top: 10px; opacity: 0.7; text-align: center; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Micah's <span style="color:var(--clay-orange)">Cozy</span> Cube 🧸</h1>
+    </header>
+
+    <div class="scramble-container">
+        <div class="scramble-data copyable" id="scramble" title="Click to copy">Fetching a cozy scramble...</div>
+        <div class="scramble-data copyable" id="solution" title="Click to copy">Hiding the solution...</div>
+    </div>
+
+    <main>
+        <div id="player-container"></div>
+
+        <div class="video-controls">
+            <div class="step-controls">
+                <button class="btn btn-step" id="btn-prev">⇠</button>
+                <button class="btn btn-play" id="btn-play">
+                    <span class="material-symbols-outlined icon-play">play_arrow</span>
+                    <span class="material-symbols-outlined icon-pause">pause</span>
+                </button>
+                <button class="btn btn-step" id="btn-next">⇢</button>
+            </div>
+            <input type="range" id="move-slider" min="0" max="1000" value="0">
+        </div>
+
+        <div class="controls-row">
+            <select id="event">
+                <option value="222">2x2</option>
+                <option value="333" selected>3x3</option>
+                <option value="444">4x4</option>
+                <!-- <option value="megaminx">Mega</option> -->
+                <!-- <option value="pyraminx">Pyra</option> -->
+            </select>
+
+            <button class="btn btn-generate" id="btn-generate">New 🎲</button>
+            <button class="btn btn-mix" id="btn-mix">Mix 🌪️</button>
+            <button class="btn btn-solve" id="btn-solve">Solve ⏪</button>
+            <button class="btn-icon" id="btn-view" title="Change View">☝🏻</button>
+        </div>
+
+        <div class="hint-text">
+            <b>Space</b>: New | <b>M</b>: Mix | <b>S</b>: Solve<br>
+            <b>Arrows</b>: Step Backward/Forward
+        </div>
+    </main>
+
+    <script type="module">
+        import { TwistyPlayer } from "https://cdn.cubing.net/v0/js/cubing/twisty";
+        import { randomScrambleForEvent } from "https://cdn.cubing.net/v0/js/cubing/scramble";
+        import { Alg } from "https://cdn.cubing.net/v0/js/cubing/alg";
+
+        const scrambleDisplay = document.getElementById("scramble");
+        const solutionDisplay = document.getElementById("solution");
+        const eventSelect = document.getElementById("event");
+        const slider = document.getElementById("move-slider");
+        const container = document.getElementById("player-container");
+        
+        let currentScramble = "";
+        let currentSolution = "";
+        const puzzleMap = { "222": "2x2x2", "333": "3x3x3", "444": "4x4x4"} //, "megaminx": "megaminx", "pyraminx": "pyraminx" };
+
+        const player = new TwistyPlayer({
+            visualization: "3D",
+            background: "none",
+            controlPanel: "none",
+        });
+        container.appendChild(player);
+
+        // --- Logic Handlers ---
+
+        function play() {
+            const btnPlay = document.getElementById('btn-play');
+            btnPlay.classList.toggle('playing');
+            btnPlay.classList.contains("playing")? player.play(): player.pause();
+        }
+
+        async function generateNewPattern() {
+            scrambleDisplay.textContent = "🌸 Shuffling...";
+            solutionDisplay.textContent = "🌸 Mind reading...";
+            const event = eventSelect.value;
+            
+            try {
+                const scramble = await randomScrambleForEvent(event);
+                currentScramble = scramble.toString();
+                currentSolution =  Alg.fromString(currentScramble).invert();
+                scrambleDisplay.textContent = currentScramble;
+                solutionDisplay.textContent = currentSolution;
+                player.puzzle = puzzleMap[event];
+                resetPlayer();
+            } catch (e) {
+                scrambleDisplay.textContent = "Error generating scramble. Try again!";
+            }
+        }
+
+        function resetPlayer() {
+            player.playbackRate = 1;
+            player.jumpToStart();
+            player.alg = currentScramble; 
+              player.experimentalSetupAnchor = "start";
+        }
+
+        function mixCube() {
+            if (!currentScramble) return;
+            resetPlayer();
+            player.alg = currentScramble; 
+            player.experimentalSetupAnchor = "start";
+            play();
+        }
+
+        function solveCube() {
+            if (!currentScramble) return;
+            resetPlayer();
+            player.alg = currentSolution;
+            player.experimentalSetupAnchor = "end";
+            play();
+        }
+
+        function copyAlgo() {
+            if (!currentScramble) return;
+            navigator.clipboard.writeText(currentScramble);
+            const btn = document.getElementById("btn-copy");
+            btn.textContent = "✅";
+            setTimeout(() => btn.textContent = "📋", 1000);
+        }
+
+        // --- Timeline & Slider Sync ---
+
+        player.experimentalModel.detailedTimelineInfo.addFreshListener(async (info) => {
+            const range = await player.experimentalModel.timeRange.get();
+            if (range.end > 0) {
+                const percent = (info.timestamp / range.end) * 1000;
+                slider.value = percent;
+            }
+        });
+
+        slider.oninput = async () => {
+            step(0);
+        };
+
+        async function step(direction) {
+            player.pause();
+            const range = await player.experimentalModel.timeRange.get();
+            const target = (slider.value / 1000) * range.end;
+            player.experimentalModel.timestampRequest.set(target+direction*500);
+        }
+
+        // --- Event Listeners ---
+
+        document.getElementById("btn-generate").onclick = generateNewPattern;
+        document.getElementById("btn-mix").onclick = mixCube;
+        document.getElementById("btn-solve").onclick = solveCube;
+        document.getElementById("btn-prev").onclick = () => step(-1);
+        document.getElementById("btn-next").onclick = () => step(1);
+        document.getElementById('btn-play').addEventListener('click', play);
+        document.getElementById("btn-view").onclick = () => {
+            const btn = document.getElementById("btn-view");
+            btn.classList.toggle("data");
+            // LOL THE ANIMATION BREAKS WHEN USE THESE
+            // Put Something Useful I guess
+            // player.backView = btn.classList.contains("data")? "side-by-side" : "none";
+            // player.hintFacelets=btn.classList.contains("data")? "none" : "floating";
+            btn.textContent = btn.classList.contains("data")? "✌🏻": "☝🏻";
+        };
+
+        window.onkeydown = (e) => {
+            if (e.code === "Space") { e.preventDefault(); play(); }
+            if (e.code === "KeyN") generateNewPattern();
+            if (e.code === "KeyM") mixCube();
+            if (e.code === "KeyS") solveCube();
+            if (e.code === "ArrowLeft") step(-1);
+            if (e.code === "ArrowRight") step(1);
+        };
+
+        document.querySelectorAll('.copyable').forEach(element => {
+            element.addEventListener('click', async () => {
+                const textToCopy = element.innerText;
+                
+                try {
+                    await navigator.clipboard.writeText(textToCopy);
+                    
+                    // Simple visual feedback
+                    const originalText = element.innerText;
+                    element.innerText = "Copied! ✨";
+                    element.style.borderColor = "#98fb98"; // Temporary mint green
+                    
+                    setTimeout(() => {
+                        element.innerText = originalText;
+                        element.style.borderColor = ""; // Reset
+                    }, 800);
+                    
+                } catch (err) {
+                    console.error('Failed to copy: ', err);
+                }
+            });
+        });
+
+        eventSelect.onchange = generateNewPattern;
+        generateNewPattern();
+    </script>
+</body>
+</html>

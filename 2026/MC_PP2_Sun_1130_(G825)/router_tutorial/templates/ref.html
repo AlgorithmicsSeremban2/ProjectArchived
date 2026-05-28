@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FastAPI Template</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>{{ message }}</h1>
+
+    <h2>POST Form (Plain Text)</h2>
+    <form action="/demo/text" method="post">
+        <input type="text" name="name" placeholder="Your name">
+        <button type="submit">Submit</button>
+    </form>
+
+    <h2>Try Query Params</h2>
+    <p>Example: <a href="/demo/query?name=Alice&age=30">/demo/query?name=Alice&age=30</a></p>
+
+    <h2>Try Path Param</h2>
+    <p>Example: <a href="/demo/path/42">/demo/path/42</a></p>
+
+    <p><a href="/users/ui">Go to Users Page</a></p>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whimsical Linear Regression</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Gaegu:wght@400;700&display=swap');
+
+        :root {
+            --paper: #ffffff;
+            --ink: #4a4e69;
+            --accent-pink: #FE81D4;   
+            --soft-pink: #FAACBF;     
+            --coral: #FBC3C1;         
+            --cream: #FFEABB;         
+            --blue: #CFECF3;
+        }
+
+        body { 
+            font-family: 'Crimson Pro', serif; 
+            background-color: var(--cream); 
+            color: var(--ink); 
+            display: flex; 
+            justify-content: center; 
+            padding: 20px; 
+            line-height: 1.6;
+        }
+
+        .lab-container { 
+            max-width: 850px; 
+            width: 100%; 
+            background: var(--paper); 
+            padding: 40px; 
+            border-radius: 30px;
+            box-shadow: 15px 15px 0px var(--soft-pink);
+            border: 2px solid var(--coral);
+            position: relative;
+        }
+
+        /* Paper texture overlay */
+        .lab-container::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png');
+            opacity: 0.4;
+            pointer-events: none;
+            border-radius: 30px;
+        }
+
+        h1 { 
+            font-family: 'Gaegu', cursive; 
+            font-size: 3.8rem;
+            color: var(--accent-pink); 
+            text-align: center; 
+            margin-bottom: 0px;
+            text-shadow: 2px 2px var(--cream);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 40px;
+            color: #9eb3c2;
+            font-size: 1.2rem;
+        }
+
+        .experiment-zone { 
+            background: #fffdf9; 
+            padding: 30px; 
+            border: 3px dashed var(--soft-pink);
+            border-radius: 25px; 
+            margin-bottom: 30px; 
+            transform: rotate(-0.5deg);
+        }
+
+        .input-group { 
+            display: flex; 
+            gap: 15px; 
+            margin-top: 20px; 
+            flex-wrap: wrap; 
+        }
+
+        input { 
+            padding: 12px 18px; 
+            border: 2px solid var(--soft-pink); 
+            border-radius: 15px; 
+            flex: 1; 
+            background: #fff;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus { border-color: var(--accent-pink); }
+
+        button { 
+            background-color: var(--accent-pink); 
+            color: white; 
+            border: none; 
+            padding: 12px 28px; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            font-family: 'Gaegu', cursive;
+            font-size: 1.5rem;
+            transition: all 0.2s;
+            box-shadow: 0px 4px 0px #d664b1;
+        }
+
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0px 6px 0px #d664b1;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0px 0px 0px #d664b1;
+        }
+
+        .chart-box { 
+            margin: 40px 0; 
+            height: 400px; 
+            background: white;
+            padding: 20px;
+            border-radius: 25px;
+            border: 2px solid var(--coral);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+        }
+
+        .hidden { display: none; }
+
+        .theory-section { 
+            border-top: 2px solid var(--coral); 
+            margin-top: 50px; 
+            padding-top: 30px; 
+        }
+
+        .comparison-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 25px; 
+            margin: 30px 0; 
+        }
+
+        .stat-card { 
+            background: var(--coral); 
+            padding: 25px; 
+            border-radius: 20px; 
+            border-bottom: 5px solid #e8adaa;
+            transform: rotate(1deg);
+        }
+
+        .stat-card:nth-child(even) { transform: rotate(-1deg); }
+
+        .stat-card h4 {
+            font-family: 'Gaegu', cursive;
+            font-size: 1.8rem;
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #8c4e4e;
+        }
+
+        .math-block {
+            background: #fdfdfd;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid var(--soft-pink);
+            margin: 20px 0;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+
+        #counter {
+            font-family: 'Gaegu', cursive;
+            font-size: 1.3rem;
+            color: var(--accent-pink);
+            margin-top: 15px;
+            display: block;
+        }
+
+        #predictionResult {
+            font-family: 'Gaegu', cursive;
+            font-size: 1.5rem;
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 2px solid var(--blue);
+        }
+    </style>
+</head>
+<body>
+
+<div class="lab-container">
+    <h1>The Gravity Diary</h1>
+    <p class="subtitle">A little experiment to see how things fall...</p>
+
+    <div class="experiment-zone">
+        <p>Drop a soft object (like a pillow) from a height and time its journey. Record your findings here:</p>
+        <div class="input-group">
+            <input type="number" id="heightInput" placeholder="Height (meters)" step="0.1" min="0.1">
+            <input type="number" id="timeInput" placeholder="Time (seconds)" step="0.01" min="0.01">
+            <button onclick="addData()">Add Observation</button>
+        </div>
+        <span id="counter">Observations gathered: 0/3</span>
+    </div>
+
+    <div class="chart-box">
+        <canvas id="myChart"></canvas>
+    </div>
+
+    <div id="prediction-zone" class="hidden experiment-zone" style="background-color: #f0f9ff; border-color: var(--blue);">
+        <h3 style="font-family: 'Gaegu', cursive; margin-top: 0; color: #4a7c8c; font-size: 2rem;">🔮 Predict the Future</h3>
+        <p>Pick a height, and we'll guess the fall time based on <b>your</b> data vs physics textbooks.</p>
+        <div class="input-group">
+            <input type="number" id="predictHeight" placeholder="Future Height (m)" step="0.1" min="0.1">
+            <button onclick="runPrediction()" style="background-color: var(--ink); box-shadow: 0px 4px 0px #2a2c3d;">Calculate</button>
+        </div>
+        <div id="predictionResult" class="hidden"></div>
+    </div>
+
+    <div id="theory" class="hidden theory-section">
+        <h2 style="font-family: 'Gaegu', cursive; text-align:center; font-size: 2.8rem; color: var(--accent-pink);">What did we learn?</h2>
+        
+        <div class="comparison-grid">
+            <div class="stat-card" style="background: var(--blue); border-color: #aecdd4;">
+                <h4 style="color: #4a7c8c;">Nature's Secret</h4>
+                <p>Textbooks say <i>g</i> &approx; 9.8 m/s<sup>2</sup></p>
+                <ul>
+                    <li>Start with acceleration: <span class="math">a = (v - u) / t</span></li>
+                    <li>Substitute into displacement: <span class="math">s = ½(u + v)t</span></li>
+                    <li>This gives the kinematic equation: <span class="math">s = ut + ½at²</span></li>
+                    <li>For a falling object: <span class="math">u = 0, a = g (9.8 m/s²)</span></li>
+                    <li>Simplified: <span class="math">s = ½gt²</span></li>
+                </ul>
+                <p>
+                    <strong>Perfect Slope (2/<i>g</i>):</strong> 
+                    <span id="physSlope" style="font-weight: bold; color: #4a7c8c;">0.204</span>
+                </p>
+            </div>
+            <div class="stat-card">
+                <h4>The AI's Intuition</h4>
+                <p>The AI treats every piece of data as a coordinate in a high-dimensional space, iteratively tilting its learned slope until the average distance between its predictions and your ground-truth labels is as small as possible.</p>
+                <p>The AI only knows what you showed it.</p>
+                <p><strong>Learned Slope:</strong> <span id="mlSlope">--</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let dataPoints = [];
+    let currentSlope = 0;
+    let currentIntercept = 0;
+    const ctx = document.getElementById('myChart').getContext('2d');
+    
+    const chart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [
+                { 
+                    label: 'Your Observations', 
+                    data: [], 
+                    backgroundColor: '#FE81D4', 
+                    pointRadius: 10, 
+                    pointHoverRadius: 12, 
+                    borderWidth: 2, 
+                    borderColor: '#fff' 
+                },
+                { 
+                    label: 'The Theory (9.8 m/s²)', 
+                    data: [], 
+                    type: 'line', 
+                    borderColor: '#aecdd4', 
+                    borderDash: [5, 5], 
+                    fill: false, 
+                    pointRadius: 0, 
+                    borderWidth: 2 
+                },
+                { 
+                    label: 'AI Regression Line', 
+                    data: [], 
+                    type: 'line', 
+                    borderColor: '#4a4e69', 
+                    borderWidth: 4, 
+                    fill: false, 
+                    pointRadius: 0, 
+                    tension: 0.1 
+                },
+                { 
+                    label: 'Predicted Point', 
+                    data: [], 
+                    backgroundColor: '#4a4e69', 
+                    pointRadius: 15, 
+                    pointStyle: 'star',
+                    borderWidth: 3,
+                    borderColor: '#FFEABB'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { 
+                    position: 'top',
+                    labels: { font: { family: 'Gaegu', size: 16 }, padding: 20 } 
+                }
+            },
+            scales: {
+                x: { 
+                    title: { display: true, text: 'Height of fall (meters)', font: { family: 'Gaegu', size: 20 } },
+                    grid: { display: false },
+                    beginAtZero: true
+                },
+                y: { 
+                    title: { display: true, text: 'Time Squared (s²)', font: { family: 'Gaegu', size: 20 } },
+                    grid: { color: '#f0f0f0' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    function addData() {
+        const h = parseFloat(document.getElementById('heightInput').value);
+        const t = parseFloat(document.getElementById('timeInput').value);
+        
+        if (isNaN(h) || isNaN(t) || h <= 0 || t <= 0) {
+            alert("Please enter valid positive numbers!");
+            return;
+        }
+
+        const t2 = t * t;
+        dataPoints.push({x: h, y: t2});
+        chart.data.datasets[0].data.push({x: h, y: t2});
+        
+        updateChartAndLogic();
+
+        const count = dataPoints.length;
+        document.getElementById('counter').innerText = `Observations gathered: ${count}/3`;
+        
+        if (count >= 3) {
+            document.getElementById('theory').classList.remove('hidden');
+            document.getElementById('prediction-zone').classList.remove('hidden');
+        }
+        
+        document.getElementById('heightInput').value = '';
+        document.getElementById('timeInput').value = '';
+    }
+
+    function updateChartAndLogic(limit = null) {
+        if (dataPoints.length === 0) return;
+
+        const observedMaxX = Math.max(...dataPoints.map(p => p.x));
+        const maxX = limit ? Math.max(limit, observedMaxX) * 1.2 : observedMaxX * 1.3;
+
+        // 1. Update Theory Line (t^2 = 2s / 9.8)
+        const theoryPoints = [];
+        for(let i=0; i<=maxX; i += (maxX/10)) {
+            theoryPoints.push({x: i, y: (2 * i) / 9.8});
+        }
+        chart.data.datasets[1].data = theoryPoints;
+
+        // 2. AI Linear Regression
+        if (dataPoints.length >= 2) {
+            const n = dataPoints.length;
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+            dataPoints.forEach(p => {
+                sumX += p.x; sumY += p.y;
+                sumXY += p.x * p.y; sumXX += p.x * p.x;
+            });
+            
+            const denom = (n * sumXX - sumX * sumX);
+            if (denom !== 0) {
+                currentSlope = (n * sumXY - sumX * sumY) / denom;
+                currentIntercept = (sumY - currentSlope * sumX) / n;
+
+                const aiLine = [
+                    {x: 0, y: currentIntercept},
+                    {x: maxX, y: currentSlope * maxX + currentIntercept}
+                ];
+                chart.data.datasets[2].data = aiLine;
+                document.getElementById('mlSlope').innerText = currentSlope.toFixed(3);
+            }
+        }
+        chart.update();
+    }
+
+    function runPrediction() {
+        const h = parseFloat(document.getElementById('predictHeight').value);
+        if (isNaN(h) || h <= 0) return;
+
+        updateChartAndLogic(h);
+
+        const t2AI = currentSlope * h + currentIntercept;
+        const tAI = Math.sqrt(Math.max(0, t2AI));
+        const tTheory = Math.sqrt((2 * h) / 9.8);
+
+        chart.data.datasets[3].data = [{ x: h, y: t2AI }];
+        chart.update();
+
+        const resultDiv = document.getElementById('predictionResult');
+        resultDiv.classList.remove('hidden');
+        resultDiv.innerHTML = `
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div><span style="color: var(--ink); font-size: 0.9rem;">AI Prediction</span><br><b style="color: var(--accent-pink);">${tAI.toFixed(2)}s</b></div>
+                <div><span style="color: var(--ink); font-size: 0.9rem;">Physics Theory</span><br><b style="color: #9eb3c2;">${tTheory.toFixed(2)}s</b></div>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TOW - Player</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@900&family=JetBrains+Mono:wght@700&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            touch-action: manipulation; 
+            overflow: hidden;
+            background-color: #020617;
+        }
+
+        .pull-active { transform: scale(0.9) !important; filter: brightness(1.5); }
+        
+        .team-a-theme { background: radial-gradient(circle at center, #1e1b4b 0%, #020617 100%); }
+        .team-b-theme { background: radial-gradient(circle at center, #450a0a 0%, #020617 100%); }
+        
+        .rope-lane { height: 12px; background: #1e293b; position: relative; border-radius: 10px; overflow: hidden; }
+        #marker-track { height: 100%; width: 0%; transition: width 0.2s ease-out; }
+
+        .pull-btn-shadow { box-shadow: 0 0 40px rgba(255,255,255,0.1); }
+
+        /* Countdown Animation */
+        .countdown-pulse { animation: pulse-text 0.5s ease-in-out; }
+        @keyframes pulse-text {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body id="player-body" class="text-slate-100 min-h-screen p-6 transition-colors duration-500">
+    
+    <div id="countdown-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 hidden">
+        <div id="countdown-number" class="text-9xl font-black italic countdown-pulse text-indigo-500">3</div>
+    </div>
+
+    <div class="max-w-md mx-auto h-screen flex flex-col justify-between py-8">
+        
+        <div class="flex justify-between items-center bg-slate-900/50 p-4 rounded-2xl border border-slate-800 backdrop-blur-md">
+            <div>
+                <h2 id="display-name" class="font-black uppercase text-xs tracking-widest text-indigo-400">Player</h2>
+                <div id="game-id-tag" class="text-[10px] font-mono text-slate-500">ID: ----</div>
+            </div>
+            <div id="team-badge" class="px-3 py-1 rounded-full bg-slate-800 text-[10px] font-black uppercase tracking-tighter">Spectating</div>
+        </div>
+
+        <div id="lobby-state" class="space-y-6">
+            <div class="text-center">
+                <h3 class="text-4xl font-black italic tracking-tighter mb-2">PICK YOUR SIDE</h3>
+                <p class="text-slate-500 text-sm font-bold uppercase tracking-widest">Awaiting Match Start</p>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-4">
+                <button onclick="setTeam('A')" class="group relative bg-blue-600 hover:bg-blue-500 p-6 rounded-2xl transition-all active:scale-95 overflow-hidden">
+                    <span class="relative z-10 font-black text-2xl italic tracking-tighter text-white">JOIN TEAM A</span>
+                    <div class="absolute inset-0 bg-white/10 opacity-0 group-active:opacity-100"></div>
+                </button>
+                
+                <button onclick="setTeam('B')" class="group relative bg-red-600 hover:bg-red-500 p-6 rounded-2xl transition-all active:scale-95 overflow-hidden">
+                    <span class="relative z-10 font-black text-2xl italic tracking-tighter text-white">JOIN TEAM B</span>
+                    <div class="absolute inset-0 bg-white/10 opacity-0 group-active:opacity-100"></div>
+                </button>
+
+                <button onclick="setTeam('spectator')" class="text-slate-500 font-bold py-4 hover:text-white transition">
+                    STAY IN LOUNGE
+                </button>
+            </div>
+        </div>
+
+        <div id="spectator-view" class="hidden space-y-4 text-center">
+            <p class="text-xs font-black uppercase text-slate-500 tracking-widest">Live Progress</p>
+            <div class="rope-lane">
+                <div id="marker-track" class="bg-indigo-500"></div>
+            </div>
+            <p class="italic text-slate-400">Watching from the stands...</p>
+        </div>
+
+        <div id="game-state" class="hidden text-center flex-1 flex flex-col justify-center items-center">
+            <h1 id="status-msg" class="text-5xl font-black italic mb-12 tracking-tighter">READY?</h1>
+            
+            <div class="relative">
+                <div id="btn-glow" class="absolute inset-0 rounded-full blur-3xl opacity-20"></div>
+                <button id="pull-btn" disabled 
+                    onmousedown="pull()" ontouchstart="pull()"
+                    class="relative w-64 h-64 rounded-full bg-white text-slate-950 font-black text-5xl italic tracking-tighter pull-btn-shadow transition-transform active:scale-90 disabled:opacity-10">
+                    PULL!
+                </button>
+            </div>
+        </div>
+
+        <div id="footer-msg" class="text-center text-[10px] font-bold text-slate-600 uppercase tracking-[0.3em]">
+            Stadium Sync Active
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const gameId = urlParams.get('id');
+        let playerId, ws;
+        let currentTeam = 'spectator';
+        let isMatchLive = false;
+
+        async function init() {
+            const name = localStorage.getItem('tow_name') || "Player";
+            document.getElementById('display-name').innerText = name;
+            document.getElementById('game-id-tag').innerText = `ID: ${gameId}`;
+
+            const res = await fetch(`/tow/${gameId}/join`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ name: name })
+            });
+            if (!res.ok) {
+                console.error("Game not found or server error");
+                window.location.href = "/tow/";
+                return;
+            }            
+            const data = await res.json();
+            if (data.error) {
+                window.location.href = "/tow/";
+                return;
+            }
+            playerId = data.player_id;
+            connect();
+        }
+
+        function triggerCountdown() {
+            const overlay = document.getElementById('countdown-overlay');
+            const num = document.getElementById('countdown-number');
+            overlay.classList.remove('hidden');
+            let count = 3;
+            num.innerText = count;
+
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    num.innerText = count;
+                    num.classList.remove('countdown-pulse');
+                    void num.offsetWidth;
+                    num.classList.add('countdown-pulse');
+                } else if (count === 0) {
+                    num.innerText = "GO!";
+                    num.classList.replace('text-indigo-500', 'text-emerald-400');
+                    if ("vibrate" in navigator) navigator.vibrate([100, 30, 100]); 
+                } else {
+                    clearInterval(timer);
+                    overlay.classList.add('hidden');
+                    num.classList.replace('text-emerald-400', 'text-indigo-500');
+                }
+            }, 1000);
+        }
+
+        function connect() {
+            ws = new WebSocket(`ws://${window.location.host}/tow/ws/${gameId}/${playerId}`);
+            ws.onmessage = (e) => {
+                const state = JSON.parse(e.data);
+                if(state.type === "TERMINATED") return window.location.href = "/tow/";
+                
+                const lobby = document.getElementById('lobby-state');
+                const gameUI = document.getElementById('game-state');
+                const specUI = document.getElementById('spectator-view');
+                const btn = document.getElementById('pull-btn');
+                const status = document.getElementById('status-msg');
+
+                // Detect Game Start for Countdown
+                if (state.active && !isMatchLive) {
+                    isMatchLive = true;
+                    triggerCountdown();
+                }
+                if (!state.active) isMatchLive = false;
+
+                // Progress for Spectators
+                const percentage = 50 + ((state.counter / state.target) * 50);
+                document.getElementById('marker-track').style.width = `${percentage}%`;
+
+                if (state.winner) {
+                    lobby.classList.add('hidden');
+                    gameUI.classList.remove('hidden');
+                    specUI.classList.add('hidden');
+                    status.innerText = state.winner === currentTeam ? "VICTORY!" : "DEFEAT";
+                    status.className = state.winner === currentTeam ? "text-5xl font-black italic mb-12 text-emerald-400" : "text-5xl font-black italic mb-12 text-red-500";
+                    btn.disabled = true;
+                } else if (state.active) {
+                    lobby.classList.add('hidden');
+                    if (currentTeam === 'spectator') {
+                        gameUI.classList.add('hidden');
+                        specUI.classList.remove('hidden');
+                    } else {
+                        gameUI.classList.remove('hidden');
+                        specUI.classList.add('hidden');
+                        status.innerText = "PULL!!";
+                        btn.disabled = false;
+                    }
+                } else {
+                    lobby.classList.remove('hidden');
+                    gameUI.classList.add('hidden');
+                    specUI.classList.add('hidden');
+                    btn.disabled = true;
+                }
+            };
+        }
+
+        function setTeam(team) {
+            currentTeam = team;
+            ws.send(JSON.stringify({ type: "SWITCH_TEAM", team: team }));
+            const badge = document.getElementById('team-badge');
+            const body = document.getElementById('player-body');
+            const glow = document.getElementById('btn-glow');
+
+            if (team === 'A') {
+                badge.innerText = "Team A";
+                badge.className = "px-3 py-1 rounded-full bg-blue-600 text-[10px] font-black uppercase";
+                body.className = "text-slate-100 min-h-screen p-6 team-a-theme";
+                glow.className = "absolute inset-0 rounded-full blur-3xl opacity-40 bg-blue-500";
+            } else if (team === 'B') {
+                badge.innerText = "Team B";
+                badge.className = "px-3 py-1 rounded-full bg-red-600 text-[10px] font-black uppercase";
+                body.className = "text-slate-100 min-h-screen p-6 team-b-theme";
+                glow.className = "absolute inset-0 rounded-full blur-3xl opacity-40 bg-red-500";
+            } else {
+                badge.innerText = "Spectating";
+                badge.className = "px-3 py-1 rounded-full bg-slate-800 text-[10px] font-black uppercase";
+                body.className = "bg-slate-950 text-slate-100 min-h-screen p-6";
+                glow.className = "hidden";
+            }
+        }
+
+        function pull() {
+            if (currentTeam === 'spectator' || !isMatchLive) return;
+            ws.send(JSON.stringify({ type: "PULL" }));
+            if ("vibrate" in navigator) navigator.vibrate(40); 
+            const btn = document.getElementById('pull-btn');
+            btn.classList.add('pull-active');
+            setTimeout(() => btn.classList.remove('pull-active'), 60);
+        }
+
+        init();
+    </script>
+</body>
+</html>

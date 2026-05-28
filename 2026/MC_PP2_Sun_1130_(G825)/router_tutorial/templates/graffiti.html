@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🚀 API MAGIC WALL 🎨</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; color: white; text-align: center; margin: 0; padding: 20px; }
+        .container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        
+        /* The Art Zone */
+        #canvas { background: #ffffff; border: 5px solid #16213e; border-radius: 15px; cursor: crosshair; box-shadow: 0 0 30px rgba(0, 255, 255, 0.3); }
+        
+        /* The Matrix Zone */
+        .matrix-box { background: #000; border: 2px solid #0f3460; border-radius: 10px; width: 350px; height: 450px; display: flex; flex-direction: column; }
+        .matrix-header { background: #0f3460; padding: 10px; font-weight: bold; font-size: 0.8em; color: #4ecca3; }
+        #log { flex-grow: 1; overflow-y: auto; padding: 10px; font-family: 'Courier New', monospace; font-size: 11px; text-align: left; }
+        
+        /* Buttons */
+        .controls { margin-top: 20px; background: #16213e; padding: 20px; border-radius: 50px; display: inline-block; }
+        button { padding: 15px 25px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; transition: transform 0.1s; }
+        button:active { transform: scale(0.9); }
+        .btn-red { background: #e94560; color: white; }
+        .btn-green { background: #4ecca3; color: white; }
+        .btn-blue { background: #0077b6; color: white; }
+        .btn-clear { background: #fca311; color: black; margin-left: 20px; }
+        
+        .status-dot { height: 10px; width: 10px; background-color: #bbb; border-radius: 50%; display: inline-block; margin-right: 5px; }
+        .online { background-color: #4ecca3; box-shadow: 0 0 10px #4ecca3; }
+    </style>
+</head>
+<body>
+
+    <h1>🎨 MULTIPLAYER MAGIC WALL 🚀</h1>
+    <p><span id="status-dot" class="status-dot"></span> <span id="status-text">Connecting to Backend...</span></p>
+
+    <div class="container">
+        <div>
+            <canvas id="canvas" width="600" height="450"></canvas>
+        </div>
+
+        <div class="matrix-box">
+            <div class="matrix-header">LIVE SERVER DATA STREAM (JSON)</div>
+            <div id="log"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-red" onclick="setColor('#e94560')">RED</button>
+        <button class="btn-green" onclick="setColor('#4ecca3')">GREEN</button>
+        <button class="btn-blue" onclick="setColor('#0077b6')">BLUE</button>
+        <button class="btn-clear" onclick="clearCanvas()">💥 KABOOM (DELETE)</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const log = document.getElementById('log');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        
+        let currentColor = "#e94560";
+
+        // Setup WebSocket
+        const ws = new WebSocket(`ws://${window.location.host}/graffiti/ws`);
+
+        ws.onopen = () => {
+            statusDot.classList.add('online');
+            statusText.innerText = "Backend Connected!";
+            addLog("SYSTEM", "WebSocket Handshake Successful");
+        };
+
+        ws.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+            addLog("RECEIVE", msg);
+            
+            if (msg.type === "DRAW") drawDot(msg.data);
+            if (msg.type === "INIT") msg.data.forEach(drawDot);
+            if (msg.type === "CLEAR") ctx.clearRect(0, 0, canvas.width, canvas.height);
+        };
+
+        function addLog(type, data) {
+            const entry = document.createElement('div');
+            const color = type === "SEND" ? "#4ecca3" : "#e94560";
+            entry.innerHTML = `<span style="color:${color}">[${type}]</span> ${JSON.stringify(data)}`;
+            log.prepend(entry);
+        }
+
+        function drawDot(p) {
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 15, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // PAINT ON CLICK
+        canvas.addEventListener('mousedown', async (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const payload = { 
+                x: Math.floor(e.clientX - rect.left), 
+                y: Math.floor(e.clientY - rect.top), 
+                color: currentColor 
+            };
+            
+            addLog("SEND", payload);
+
+            // POST to the API
+            await fetch('/graffiti/draw', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+        });
+
+        function setColor(c) { currentColor = c; }
+        
+        async function clearCanvas() {
+            addLog("SYSTEM", "Requesting DELETE /clear");
+            await fetch('/graffiti/clear', { method: 'DELETE' });
+        }
+    </script>
+</body>
+</html>

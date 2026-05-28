@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Ir. Maegnah | Synthesis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=Syncopate:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+/* --- 1. Variables & Global Reset --- */
+:root {
+    --neon-pink: #ff69b4;
+    --hot-pink: #ff1493;
+    --dark-bg: #0a0a0a;
+    --card-bg: #161616;
+    --text-gray: #b0b0b0;
+    --glass: rgba(255, 255, 255, 0.05);
+    --apothecary-white: #f8f9fa;
+    --transition-main: all 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--dark-bg);
+    color: white;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+/* --- 2. Scrollbar & Progress --- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--dark-bg); }
+::-webkit-scrollbar-thumb { background: var(--hot-pink); border-radius: 10px; }
+
+#progress {
+    position: fixed;
+    top: 0; left: 0; height: 3px;
+    background: linear-gradient(to right, #fff, var(--hot-pink));
+    z-index: 1000;
+    width: 0%;
+}
+
+/* --- 3. Hero Wrapper & Background --- */
+.hero-wrapper {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    background: #000;
+}
+
+.hero-background::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(0,0,0,0) 20%, rgba(0,0,0,0.8) 100%);
+    opacity: 0;
+    transition: var(--transition-main);
+}
+
+.hero-background {
+    position: absolute;
+    inset: 0;
+    background-image: url('static/medicines/maegnah.jpg');
+    background-size: cover;
+    background-position: center;
+    z-index: 1;
+    transform: scale(1.2);
+    transition: var(--transition-main);
+    filter: brightness(30%) contrast(120%);
+}
+
+.hero-wrapper.is-open .hero-background {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(60%) contrast(110%);
+}
+
+/* --- 4. The Hidden Title --- */
+.hero-main-title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    font-family: 'Syncopate', sans-serif;
+    font-size: clamp(2rem, 10vw, 8rem);
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    opacity: 0;
+    transition: var(--transition-main);
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 
+                 0 0 5px var(--hot-pink);
+}
+
+.hero-wrapper.is-open .hero-main-title {
+    opacity: 1;
+    letter-spacing: 15px;
+}
+
+/* --- 5. The Reveal Button --- */
+.reveal-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 100;
+    padding: 20px 40px;
+    background: white;
+    color: black;
+    border: none;
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    letter-spacing: 5px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    mix-blend-mode: exclusion;
+}
+
+.reveal-btn:hover {
+    letter-spacing: 10px;
+    padding: 20px 50px;
+    background: var(--hot-pink);
+    color: white;
+}
+
+.hero-wrapper.is-open .reveal-btn {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.5);
+}
+
+/* --- 6. Split Panels --- */
+.hero-section {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: var(--transition-main);
+    padding: 40px;
+    text-align: center;
+    pointer-events: auto;
+}
+
+.apothecary {
+    background-color: var(--apothecary-white);
+    color: var(--dark-bg);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.visionary {
+    background-color: var(--dark-bg);
+    color: var(--neon-pink);
+    font-family: 'Syncopate', sans-serif;
+    border-left: 1px solid rgba(255, 105, 180, 0.2);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+/* REVEAL LOGIC: PANELS STAY VISIBLE */
+.hero-wrapper.is-open .apothecary { 
+    transform: translateX(-60%); 
+    opacity: .4; 
+    clip-path: polygon(0% 0%, 85% 0%, 100% 50%, 85% 100%, 0% 100%);
+}
+
+.hero-wrapper.is-open .visionary { 
+    transform: translateX(60%); 
+    opacity: .4; 
+    clip-path: polygon(15% 0%, 100% 0%, 100% 100%, 15% 100%, 0% 50%);
+}
+
+
+.hero-wrapper.is-open .apothecary:hover { 
+    transform: translateX(-20%); 
+    opacity: 1; 
+}
+
+
+.hero-wrapper.is-open .visionary:hover { 
+    transform: translateX(20%); 
+    opacity: 1; 
+}
+
+.hero-title {
+    font-size: clamp(1.5rem, 5vw, 4rem);
+    font-weight: 800;
+    margin: 0;
+    text-transform: uppercase;
+    line-height: 0.9;
+}
+
+.visionary .hero-title { text-shadow: 0 0 20px var(--hot-pink); }
+
+.hero-tagline {
+    font-size: 0.8rem;
+    margin-top: 20px;
+    opacity: 0.8;
+    max-width: 250px;
+    line-height: 1.6;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* --- 7. Project Section --- */
+.container {
+    max-width: 1200px;
+    margin: 100px auto;
+    padding: 0 40px;
+}
+
+.section-header {
+    margin-bottom: 60px;
+    border-left: 4px solid var(--hot-pink);
+    padding-left: 25px;
+}
+
+.section-header h2 {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 2.5rem;
+    margin: 0;
+    letter-spacing: 5px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+}
+
+/* --- 8. Project Cards --- */
+.project-link-wrapper {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.project-card {
+    height: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--glass);
+    transition: all 0.5s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-image-container {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    overflow: hidden;
+}
+
+.project-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(80%);
+    transition: var(--transition-main);
+}
+
+.image-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 20, 147, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: 0.4s ease;
+}
+
+.project-link-wrapper:hover .project-card {
+    transform: translateY(-10px);
+    border-color: var(--hot-pink);
+}
+
+.project-link-wrapper:hover .project-image {
+    filter: grayscale(0%);
+    transform: scale(1.05);
+}
+
+.project-link-wrapper:hover .image-overlay { opacity: 1; }
+
+.card-body { padding: 30px; }
+
+.card-body h3 {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 1.1rem;
+    margin: 0 0 10px 0;
+    text-transform: uppercase;
+}
+
+.meta-group { display: flex; border-top: 1px solid var(--glass); }
+.meta-box { flex: 1; padding: 15px 20px; }
+.meta-box:first-child { border-right: 1px solid var(--glass); }
+
+.meta-label {
+    font-size: 10px;
+    color: var(--hot-pink);
+    font-weight: 800;
+    text-transform: uppercase;
+    display: block;
+}
+
+.meta-value {
+    font-size: 0.8rem;
+    display: block;
+    margin-top: 5px;
+    color: var(--text-gray);
+}
+
+/* --- 9. Responsive --- */
+@media (max-width: 768px) {
+    .hero-wrapper.is-open .apothecary { transform: translateY(-70%); }
+    .hero-wrapper.is-open .visionary { transform: translateY(70%); }
+    
+    .hero-section { flex-direction: column; }
+    .hero-main-title { font-size: 12vw; letter-spacing: 10px; }
+    .container { padding: 0 20px; }
+    .grid { grid-template-columns: 1fr; }
+}
+    </style>
+</head>
+
+<body>
+
+    <div id="progress"></div>
+
+    <div class="hero-wrapper" id="heroWrapper">
+        <div class="hero-background"></div>
+
+        <h1 class="hero-main-title">Maegnah</h1>
+
+        <button class="reveal-btn" id="revealTrigger">ENTER</button>
+
+        <section class="hero-section">
+            <div class="side apothecary">
+                <span style="font-size: 2.5rem; margin-bottom: 20px;">⚖️</span>
+                <h1 class="hero-title">The<br>Apothecary</h1>
+                <p class="hero-tagline">Deep clinical analysis and evidence-based pharmaceutical logic.</p>
+            </div>
+            <div class="side visionary">
+                <span style="font-size: 2.5rem; margin-bottom: 20px;">🕶</span>
+                <h1 class="hero-title">The<br>Visionary</h1>
+                <p class="hero-tagline">Architecting the future through disruptive tech and aesthetic systems.</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="container">
+        <div class="section-header">
+            <h2>SYNTHESIS</h2>
+            <p style="color: var(--text-gray);">Bridging biological necessity with digital possibility.</p>
+        </div>
+        <div class="grid" id="project-list"></div>
+    </div>
+
+    <script>
+        const projects = [
+            {
+                title: "FastAPI Med-Registry",
+                image: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHd1NnU4MzV4aXh4bzRndTl0dzAydTJsenY3dDVvZzg0cjJ0MDFzZiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/jPMqASVsBxhZP0ldYS/giphy.gif",
+                link: "/medicine",
+                desc: "Engineered a high-performance backend utilizing Jinja2 for real-time pharmaceutical data retrieval and visual asset rendering.",
+                apothecaryValue: "Clinical Data Integrity",
+                visionValue: "RESTful Architecture"
+            },
+            {
+                title: "Linear Trend Modeling",
+                image: "https://cdn-images-1.medium.com/max/640/1*eeIvlwkMNG1wSmj3FR6M2g.gif",
+                link: "/jewel/lab",
+                desc: "Utilized supervised learning to derive predictive insights and identify longitudinal outcomes in structured datasets.",
+                apothecaryValue: "Statistical Precision",
+                visionValue: "Predictive Analytics"
+            },
+            {
+                title: "KNN Song Recommender",
+                image: "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3ODI3d2t1aWo5cGM5N253YnlxdmJ2cHl4cDN5eDJvMGk1MGcwY3d2bSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/0dMx22KQqVRTkmf9tH/giphy.gif",
+                link: "https://algorithmicsseremban2.github.io/valentine26/",
+                desc: "An unsupervised recommendation engine that analyzes acoustic features to discover latent musical patterns and similarities.",
+                apothecaryValue: "Harmonic Clustering",
+                visionValue: "Latent Discovery"
+            },
+            {
+                title: "RL Game Strategist",
+                image: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExam9zOGhkYjZuNTc4Y21zMHM1M21tZWVubjh1bjl0cjJudTJtMXExZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/kWJlSWnPgdlba/giphy.gif",
+                link: "https://algorithmicsseremban2.github.io/valentine26/",
+                desc: "A reinforcement learning agent that optimizes competitive strategy through iterative environmental feedback and reward-shaping.",
+                apothecaryValue: "Competitive Logic",
+                visionValue: "Adaptive Autonomy"
+            },
+            {
+                title: "Kivy Mobile Interface",
+                image: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZHVqYm5hOTJ6bjFtNDB5NTgwdGlzcnB0aThweG04ZzJnbm14MWhsbyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/XyJPNKBskIDWR3Md8K/giphy.gif",
+                link: "https://algorithmicsseremban2.github.io/valentine26/",
+                desc: "Architected a cross-platform mobile solution prioritizing responsive UI/UX and native-level Python performance.",
+                apothecaryValue: "UX Accessibility",
+                visionValue: "Pythonic Portability"
+            },
+            {
+                title: "Panda3D Ballerina Box",
+                image: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExa3Znb2U1aHpmdmhmYWdpYzM1YzlucjVha3B0amw0cW43eGhiMG1reCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ZSF7UMynBim9q/giphy.gif",
+                link: "https://algorithmicsseremban2.github.io/valentine26/",
+                desc: "A real-time 3D environment blending classical aesthetic simulation with engine-based physics and GLSL shader animation.",
+                apothecaryValue: "Precision Mechanics",
+                visionValue: "Spatial Rendering"
+            }
+        ];
+
+        const container = document.getElementById('project-list');
+
+        projects.forEach(p => {
+            container.innerHTML += `
+        <a href="${p.link}" target="_blank" class="project-link-wrapper">
+            <article class="project-card">
+                <div class="card-image-container">
+                    <img src="${p.image}" alt="${p.title}" class="project-image">
+                    <div class="image-overlay">
+                        <span>Execute Project →</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h3>${p.title}</h3>
+                    <p>${p.desc}</p>
+                </div>
+                <div class="meta-group">
+                    <div class="meta-box">
+                        <span class="meta-label">Clinical Focus</span>
+                        <span class="meta-value">${p.apothecaryValue}</span>
+                    </div>
+                    <div class="meta-box">
+                        <span class="meta-label">Street Value</span>
+                        <span class="meta-value vision-value">${p.visionValue}</span>
+                    </div>
+                </div>
+            </article>
+        </a>
+    `;
+        });
+
+        const wrapper = document.getElementById('heroWrapper');
+        const btn = document.getElementById('revealTrigger');
+
+        btn.addEventListener('click', () => {
+            wrapper.classList.add('is-open');
+        });
+
+        // Optional: Progress bar logic if you want it to actually move
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress").style.width = scrolled + "%";
+        });
+    </script>
+</body>
+
+</html>

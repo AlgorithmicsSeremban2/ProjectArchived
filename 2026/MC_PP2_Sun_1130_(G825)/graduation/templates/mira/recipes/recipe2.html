@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ recipe.name }} — Recipe Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #550276;
+            --accent: #e27eac;
+            --sheet-bg: #FFFDFB;
+            /* Slightly cleaner cream */
+            --text: #333;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #550276 0%, #e27eac 100%);
+            height: 100vh;
+            overflow: hidden;
+            /* Background stays still */
+        }
+
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 92vh;
+            background: var(--sheet-bg);
+            border-radius: 32px 32px 0 0;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .bottom-sheet::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Chrome/Safari */
+
+        .header {
+            text-align: center;
+            padding: 12px 20px 20px;
+            position: sticky;
+            top: 0;
+            background: rgba(255, 253, 251, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .drag-handle {
+            width: 36px;
+            height: 4px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            margin: 0 auto 16px;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 15px;
+            text-decoration: none;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.2rem;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(226, 126, 172, 0.1);
+            border-radius: 50%;
+        }
+
+        h1 {
+            margin: 10px 0;
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 800;
+            padding: 0 40px;
+            /* Space for close button */
+        }
+
+        .recipe-image {
+            width: calc(100% - 40px);
+            margin: 10px 20px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .content {
+            padding: 10px 25px 80px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #eee;
+        }
+
+        /* Ingredient List Styling */
+        .ingredient-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ingredient-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .ingredient-item:has(input:checked) {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        /* Steps Styling */
+        ol {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 18px;
+            color: #555;
+            line-height: 1.6;
+            padding-left: 10px;
+        }
+
+        li::marker {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Floating Badge */
+        .meta-tags {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .tag {
+            background: #fdf0f6;
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bottom-sheet">
+        <div class="header">
+            <div class="drag-handle"></div>
+            <a href="/mira/recipe/" class="back-btn">✕</a>
+            <h1>{{ recipe.name }}</h1>
+            <div class="meta-tags">
+                <span class="tag">⏱ {{ recipe.prep_time }} Prep</span>
+                <span class="tag">🔥 {{ recipe.cook_time }} Cook</span>
+                <span class="tag">🍴 {{ recipe.servings }} Servings</span>
+            </div>
+        </div>
+
+        {% if recipe.image_url %}
+        <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}" class="recipe-image">
+        {% endif %}
+
+        <div class="content">
+            <h2>Ingredients</h2>
+            <div class="ingredients-list">
+                {% for item in recipe.ingredients %}
+                <label class="ingredient-item">
+                    <input type="checkbox">
+                    <span>{{ item }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <h2>Preparation</h2>
+            <ol>
+                {% for step in recipe.steps %}
+                <li>{{ step }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Smooth check sound or vibration could be added here!
+        document.querySelectorAll('input[type="checkbox"]').forEach(box => {
+            box.addEventListener('change', () => {
+                if (box.checked && window.navigator.vibrate) {
+                    window.navigator.vibrate(10); // Subtle haptic feedback
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

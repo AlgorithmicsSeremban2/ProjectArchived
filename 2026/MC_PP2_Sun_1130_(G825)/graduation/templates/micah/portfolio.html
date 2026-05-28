@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rubik's Style Portfolio Prototype - Isometric Top View</title>
+    <style>
+        :root {
+            --red: #BA0C2F;
+            --orange: #FF5800;
+            --blue: #0033A0;
+            --green: #009B48;
+            --yellow: #FFD100;
+            --white: #FFFFFF;
+            --black: #111111;
+            --bg-color: #fdfdfd;
+            
+            /* --- CUBE SIZE CONFIGURATION --- */
+            --cube-size: 340px; 
+            --cube-half-size: 170px; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial Black', Gadget, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--black);
+            overflow-x: hidden;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: var(--black);
+            
+            /* Cool subtle grid pattern for the hero */
+            background-image: radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px);
+            background-size: 30px 30px;
+            
+            color: white;
+            padding: 20px;
+            border-bottom: 8px solid var(--black);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            text-transform: uppercase;
+            line-height: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--yellow);
+        }
+
+        .hero p {
+            font-family: monospace;
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: #ccc;
+            margin-bottom: 40px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border: 2px dashed #555;
+        }
+
+        .cta-btn {
+            background: var(--green);
+            color: white;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            border: 4px solid white;
+            cursor: pointer;
+            box-shadow: 6px 6px 0px var(--blue);
+            transition: all 0.15s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px var(--blue);
+        }
+
+        .cta-btn:active {
+            transform: translate(6px, 6px);
+            box-shadow: 0px 0px 0px var(--blue);
+        }
+
+        /* --- SHOWCASE SECTION --- */
+        .showcase {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            align-items: center;
+            
+            /* Developer Dot Grid Background */
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#ddd 2px, transparent 2px);
+            background-size: 40px 40px;
+            
+            padding: 80px 50px;
+            position: relative;
+            gap: 40px;
+        }
+
+        /* Info Panel (Left) */
+        .info-panel {
+            padding: 40px;
+            border: 6px solid var(--black);
+            background: white;
+            box-shadow: 12px 12px 0 var(--black);
+            max-width: 550px;
+            justify-self: center;
+            width: 100%;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .tag-group {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--black);
+            color: white;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .info-panel h2 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .info-panel p {
+            font-family: monospace;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            min-height: 80px; /* Prevents button jump on text change */
+        }
+
+        .btn-link {
+            display: inline-block;
+            background: var(--yellow);
+            color: var(--black);
+            border: 4px solid var(--black);
+            padding: 12px 24px;
+            text-decoration: none;
+            text-transform: uppercase;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 5px 5px 0 var(--black);
+            margin-bottom: 35px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-link:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 8px 8px 0 var(--black);
+            background: var(--orange);
+            color: white;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            border-top: 4px dashed var(--black);
+            padding-top: 25px;
+        }
+
+        .nav-buttons button {
+            flex: 1;
+            background: white;
+            border: 4px solid var(--black);
+            padding: 12px 15px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 var(--black);
+            transition: all 0.1s ease;
+        }
+
+        .nav-buttons button:hover {
+            background: #eee;
+        }
+
+        .nav-buttons button:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0 var(--black);
+        }
+
+        /* --- ISOMETRIC 3D CUBE CONTAINER --- */
+        .cube-container {
+            perspective: 1500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 550px;
+            overflow: visible;
+        }
+
+        /* This wrapper holds the base isometric angle */
+        .iso-wrapper {
+            transform-style: preserve-3d;
+            /* transform: rotateX(-35.264deg) rotateY(45deg);  */
+            transition: transform 0.3s ease;
+        }
+
+        .cube {
+            width: var(--cube-size);
+            height: var(--cube-size);
+            position: relative;
+            transform-style: preserve-3d;
+            /* Added a subtle bounce easing for better physics feel */
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1.2);
+        }
+
+        /* Cube Faces */
+        .face {
+            position: absolute;
+            width: var(--cube-size);
+            height: var(--cube-size);
+            border: 8px solid var(--black);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            /* Inner shadow creates a 3D depth/vignette effect over images */
+            box-shadow: inset 0 0 60px rgba(0,0,0,0.7);
+            
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding: 15px;
+            backface-visibility: visible;
+        }
+
+        /* Adds a glossy overlay to make it look like plastic/glass */
+        .face::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 50%);
+            pointer-events: none;
+        }
+
+        /* 3D Translations Configuration */
+        .front  { transform: rotateY(  0deg) translateZ(var(--cube-half-size)); background-color: var(--red); }
+        .back   { transform: rotateY(180deg) translateZ(var(--cube-half-size)); background-color: var(--orange); }
+        .right  { transform: rotateY( 90deg) translateZ(var(--cube-half-size)); background-color: var(--blue); }
+        .left   { transform: rotateY(-90deg) translateZ(var(--cube-half-size)); background-color: var(--green); }
+        .top    { transform: rotateX( 90deg) translateZ(var(--cube-half-size)); background-color: var(--yellow); }
+        .bottom { transform: rotateX(-90deg) translateZ(var(--cube-half-size)); background-color: var(--white); }
+
+        /* --- CONTACT / FOOTER --- */
+        .footer {
+            background: var(--black);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            border-top: 8px solid var(--black);
+        }
+
+        .footer h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .footer a {
+            color: var(--yellow);
+            text-decoration: none;
+            font-size: 1.5rem;
+            border-bottom: 4px dashed var(--yellow);
+            font-family: monospace;
+            transition: color 0.2s ease;
+        }
+        
+        .footer a:hover {
+            color: var(--green);
+            border-color: var(--green);
+        }
+
+        /* Responsive Design Scaling */
+        @media (max-width: 950px) {
+            .showcase {
+                grid-template-columns: 1fr;
+                padding: 60px 20px;
+            }
+            .info-panel {
+                grid-row: 2; /* Move text under cube on mobile */
+            }
+            :root {
+                --cube-size: 240px;
+                --cube-half-size: 120px;
+            }
+            .cube-container { height: 350px; grid-row: 1; margin-bottom: 20px;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h1>I Solve The <span>Puzzle.</span></h1>
+        <p>Python Engine & Frontend Web Developer</p>
+        <button class="cta-btn" onclick="document.getElementById('portfolio').scrollIntoView({behavior: 'smooth'})">Spin The Cube</button>
+    </section>
+
+    <!-- SHOWCASE SECTION -->
+    <section class="showcase" id="portfolio">
+        
+        <!-- Left Side: Dynamic Project Info Panel -->
+        <div class="info-panel" id="info-panel">
+            <div class="tag-group" id="proj-tags"></div>
+            <h2 id="proj-title"></h2>
+            <p id="proj-desc"></p>
+            
+            <a href="#" id="proj-link" class="btn-link">Taste the Code →</a>
+            
+            <div class="nav-buttons">
+                <button onclick="rotateCube('prev')">← Prev</button>
+                <button onclick="rotateCube('next')">Next →</button>
+            </div>
+        </div>
+
+        <!-- Right Side: The 3D CSS Rubik's Cube with Isometric Projection Wrapper -->
+        <div class="cube-container">
+            <div class="iso-wrapper">
+                <div class="cube" id="cube">
+                    <!-- Images will be mapped here dynamically -->
+                    <div class="face front" id="face-0"></div>
+                    <div class="face right" id="face-1"></div>
+                    <div class="face back" id="face-2"></div>
+                    <div class="face left" id="face-3"></div>
+                    <div class="face top" id="face-4"></div>
+                    <div class="face bottom" id="face-5"></div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- CONTACT / FOOTER -->
+    <footer class="footer">
+        <h2>Let's Align Pieces.</h2>
+        <p style="margin-bottom: 20px; font-family: monospace; font-size: 1.1rem;">Have a complex problem that needs solving?</p>
+        <a href="mailto:hello@yourdomain.com">hello@yourdomain.com</a>
+    </footer>
+
+    <script>
+        const projects = [
+            { 
+                title: "Rubik's Shuffler", 
+                tags: ["FastAPI", "Python"], 
+                desc: "A high-performance backend configuration engineered for lightning-fast scrambling algorithms and precision accuracy metrics.",
+                linkText: "Inspect the Code →",
+                url: "/micah/cube",
+                img: "https://images.unsplash.com/photo-1567646303972-f7de3a9c0a05?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            },
+            { 
+                title: "Vibe Analyzer", 
+                tags: ["Scikit-Learn", "Analytics"], 
+                desc: "Leveraging Linear Regression to transform chaotic historical datasets into clear, actionable forecasting trends.",
+                linkText: "See the Forecast →",
+                url: "/jewel/lab",
+                img: "https://plus.unsplash.com/premium_photo-1680404114169-e254afa55a16?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            },
+            { 
+                title: "Vibe Matcher", 
+                tags: ["ML / KNN", "Data Science"], 
+                desc: "An unsupervised clustering system that analyzes audio features to map similar tracks and generate seamless music recommendations.",
+                linkText: "Discover Your Groove →",
+                url: "#",
+                img: "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?auto=format&fit=crop&q=80&w=600&q=music"
+            },
+            { 
+                title: "R-P-S Mastermind", 
+                tags: ["Reinforcement Learning"], 
+                desc: "An adaptive machine learning agent that evolves its strategy with every round of Rock-Paper-Scissors you play. Fair warning: it hates losing.",
+                linkText: "Test Your Luck →",
+                url: "#",
+                img: "https://plus.unsplash.com/premium_photo-1680608979589-e9349ed066d5?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            },
+            { 
+                title: "The Music Box", 
+                tags: ["Panda3D", "3D Graphics"], 
+                desc: "A charming, interactive 3D digital music box featuring a dancing pikachu, rendered entirely through Python-driven logic.",
+                linkText: "Start the Show →",
+                url: "#",
+                img: "https://images.unsplash.com/photo-1719198539292-e44add6d15c9?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8cGlrYWNodXxlbnwwfHwwfHx8MA%3D%3D"
+            },
+            { 
+                title: "Pocket Python", 
+                tags: ["Kivy", "Mobile UX"], 
+                desc: "A slick cross-platform mobile application built natively from the ground up in Python—no Swift or Kotlin required.",
+                linkText: "Launch the App →",
+                url: "#",
+                img: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&q=80&w=600&q=mobile"
+            }
+        ];
+
+        let currentIndex = 0;
+        const cube = document.getElementById('cube');
+        
+        // These specific rotations bring the corresponding face to the front view
+        // while the isometric wrapper handles the 3D camera angle
+        const rotations = [
+            { x: 0,   y: 0 },    // 0: Front face
+            { x: 0,   y: -90 },  // 1: Right face
+            { x: 0,   y: -180 }, // 2: Back face
+            { x: 0,   y: 90 },   // 3: Left face
+            { x: -90, y: 0 },    // 4: Top face
+            { x: 90,  y: 0 }     // 5: Bottom face
+        ];
+
+        // 1. Pre-load images onto all 6 faces of the cube
+        function initCubeFaces() {
+            for(let i=0; i<6; i++) {
+                const faceEl = document.getElementById(`face-${i}`);
+                if(faceEl && projects[i]) {
+                    faceEl.style.backgroundImage = `url('${projects[i].img}')`;
+                }
+            }
+            rotateCube("next");
+            rotateCube();
+        }
+
+        // 2. Update the textual UI
+        function updateProjectInfo(index) {
+            const proj = projects[index];
+            const tagsContainer = document.getElementById('proj-tags');
+            tagsContainer.innerHTML = '';
+            
+            proj.tags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'tag';
+                span.innerText = tag;
+                tagsContainer.appendChild(span);
+            });
+
+            document.getElementById('proj-title').innerText = proj.title;
+            document.getElementById('proj-desc').innerText = proj.desc;
+            
+            const linkButton = document.getElementById('proj-link');
+            linkButton.innerText = proj.linkText;
+            linkButton.setAttribute('href', proj.url);
+        }
+
+        // 3. Handle rotation logic
+        function rotateCube(direction) {
+            // Calculate new index
+            if (direction === 'next') {
+                currentIndex = (currentIndex + 1) % projects.length;
+            } else {
+                currentIndex = (currentIndex - 1 + projects.length) % projects.length;
+            }
+
+            // Apply rotation to cube
+            const rot = rotations[currentIndex];
+            cube.style.transform = `rotateX(${rot.x+10}deg) rotateY(${rot.y-10}deg)`;
+
+            // Fade out text slightly, then update and fade in for a smoother transition
+            const panel = document.getElementById('info-panel');
+            panel.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                updateProjectInfo(currentIndex);
+                panel.style.opacity = '1';
+            }, 250);
+        }
+
+        // Initialize on load
+        initCubeFaces();
+        updateProjectInfo(0);
+    </script>
+</body>
+</html>

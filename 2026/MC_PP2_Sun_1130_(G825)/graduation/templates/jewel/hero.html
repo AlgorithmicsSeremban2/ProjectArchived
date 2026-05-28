@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whimsical Linear Regression</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Gaegu:wght@400;700&display=swap');
+
+        :root {
+            --paper: #ffffff;
+            --ink: #4a4e69;
+            --accent-pink: #FE81D4;
+            --soft-pink: #FAACBF;
+            --coral: #FBC3C1;
+            --cream: #FFEABB;
+            --blue: #CFECF3;
+        }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background-color: var(--cream);
+            color: var(--ink);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .lab-container {
+            max-width: 850px;
+            width: 100%;
+            background: var(--paper);
+            padding: 60px 40px;
+            border-radius: 30px;
+            box-shadow: 15px 15px 0px var(--soft-pink);
+            border: 2px solid var(--coral);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Paper texture overlay */
+        .lab-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png');
+            opacity: 0.4;
+            pointer-events: none;
+            border-radius: 30px;
+            z-index: 5;
+        }
+
+        h1 {
+            font-family: 'Gaegu', cursive;
+            font-size: 4rem;
+            color: var(--accent-pink);
+            text-align: center;
+            margin-bottom: 0px;
+            text-shadow: 2px 2px var(--cream);
+            position: relative;
+            z-index: 10;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 40px;
+            color: #9eb3c2;
+            font-size: 1.2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* The Visualizer Area */
+        .experiment-zone {
+            position: relative;
+            height: 300px;
+            background: #fffdf9;
+            border: 3px dashed var(--soft-pink);
+            border-radius: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        @keyframes rotate-line {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .rotating-line-container {
+            /* animation: rotate-line 15s linear infinite; */
+            animation: rotate-line 25s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+            transform-origin: center;
+            width: 200%;
+            height: 4px;
+            /* Hand-drawn look line */
+            background: var(--accent-pink);
+            border-radius: 10px;
+            opacity: 0.6;
+            box-shadow: 0 0 8px var(--soft-pink);
+        }
+
+        .equation-box {
+            font-family: 'Gaegu', cursive;
+            font-size: 3.5rem;
+            color: var(--ink);
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 30px;
+            border-radius: 20px;
+            border: 2px solid var(--blue);
+            transform: rotate(-1deg);
+        }
+
+        #m-value {
+            color: var(--accent-pink);
+            font-variant-numeric: tabular-nums;
+            display: inline-block;
+            min-width: 1.5ch;
+        }
+
+        .data-footer {
+            font-family: 'Gaegu', cursive;
+            font-size: 1.4rem;
+            text-align: center;
+            color: #8c4e4e;
+            margin-top: 20px;
+        }
+
+        .signature {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            font-family: 'Gaegu', cursive;
+            font-size: 1.5rem;
+            color: var(--soft-pink);
+            opacity: 0.7;
+        }
+
+        /* New Button Styling */
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .whimsical-btn {
+            font-family: 'Gaegu', cursive;
+            font-size: 2rem;
+            background-color: var(--accent-pink);
+            color: white;
+            padding: 12px 45px;
+            border: 3px solid var(--ink);
+            border-radius: 50px 20px 50px 20px;
+            /* Asymmetric "organic" shape */
+            box-shadow: 6px 6px 0px var(--ink);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .whimsical-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 9px 9px 0px var(--ink);
+            background-color: var(--soft-pink);
+        }
+
+        .whimsical-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px var(--ink);
+        }
+
+        /* Add a slight wiggle to grab attention */
+        @keyframes wiggle {
+
+            0%,
+            100% {
+                transform: rotate(-1deg);
+            }
+
+            50% {
+                transform: rotate(1deg);
+            }
+        }
+
+        .btn-container:hover .whimsical-btn {
+            animation: wiggle 0.3s infinite;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="lab-container">
+        <p class="subtitle">Machine Learning Lab</p>
+        <h1>Supervised Machine Learning</h1>
+
+        <div class="experiment-zone">
+            <!-- The Rotating Line -->
+            <div id="line-wrapper" class="rotating-line-container absolute"></div>
+
+            <!-- The Math Centerpiece -->
+            <div class="equation-box">
+                y = <span id="m-value">0.00</span>x <span style="opacity: 0.3">+ c</span>
+            </div>
+        </div>
+
+        <div class="data-footer">
+            <span id="angle-display">θ: 0°</span>
+            <span class="mx-4" style="color: var(--coral)">✿</span>
+            <span id="rad-display">0.00 rad</span>
+        </div>
+
+        <div class="signature">
+            Jewel Ishani Sanker
+        </div>
+
+        <div class="btn-container">
+            <button onclick="window.location.href = '/jewel/lab'" class="whimsical-btn">
+                Start Experimenting!
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const mDisplay = document.getElementById('m-value');
+        const angleDisplay = document.getElementById('angle-display');
+        const radDisplay = document.getElementById('rad-display');
+        const lineWrapper = document.getElementById('line-wrapper');
+
+        function updatePhysics() {
+            const style = window.getComputedStyle(lineWrapper);
+            const matrix = new WebKitCSSMatrix(style.transform);
+
+            // Calculate rotation
+            const angleRad = Math.atan2(matrix.b, matrix.a);
+            let angleDeg = angleRad * (180 / Math.PI);
+
+            // Normalize for display
+            if (angleDeg < 0) angleDeg += 360;
+
+            // Calculate slope (tangent)
+            // Screen Y is inverted, so we negate angleRad
+            const m = Math.tan(-angleRad);
+
+            // UI Updates
+            if (Math.abs(m) > 50) {
+                mDisplay.innerText = "∞";
+            } else {
+                mDisplay.innerText = m.toFixed(2);
+            }
+
+            angleDisplay.innerText = `Angle: ${Math.floor(angleDeg)}°`;
+            radDisplay.innerText = `Slope: ${angleRad.toFixed(2)} rad`;
+
+            requestAnimationFrame(updatePhysics);
+        }
+
+        requestAnimationFrame(updatePhysics);
+    </script>
+
+</body>
+
+</html>

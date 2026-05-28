@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neha Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg: #ffe5ec; 
+            --card-bg: #ffffff;
+            --accent-pink: #ff85a1; 
+            --accent-blue: #a2d2ff; 
+            --accent-purple: #be9eff;
+            --accent-green: #9effb6;
+            --text: #57606f;
+            --mx: 0px;
+            --my: 0px;
+        }
+        
+        * { box-sizing: border-box; }
+
+        html { height: 300vh; }
+        body { 
+            background: var(--bg); 
+            font-family: 'Quicksand', sans-serif; 
+            margin: 0; 
+            padding: 0;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            text-align: center;
+            background: linear-gradient(180deg, #a2d2ff 0%, #e0c3fc 50%, #ffe5ec 100%);
+            perspective: 1000px;
+        }
+
+        /* --- SVG CLOUD STYLES --- */
+        .cloud-container {
+            position: absolute;
+            display: inline-block;
+            transition: opacity 1s, filter 1s, transform 0.2s ease-out;
+            /* filter: blur(15px); */
+            --r: 0deg;
+            --s: 1;
+            --f: 1;
+            --cloud-fill: white;
+        }
+
+        .cloud-container svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .large { width: clamp(250px, 20vw, 400px); scale: 3.8; filter: blur(4px); }
+        .small { width: clamp(120px, 10vw, 200px); scale: 1.6; filter: blur(4px); }
+        .huge {
+            width: 800vw;
+            scale: 2.5;
+        }
+
+        @keyframes drift {
+            from {
+                transform:
+                    translateX(-5%)
+                    translate(var(--mx), var(--my))
+                    scaleX(var(--f))
+                    rotate(var(--r))
+                    scale(var(--s));
+            }
+
+            to {
+                transform:
+                    translateX(5%)
+                    translate(var(--mx), var(--my))
+                    scaleX(var(--f))
+                    rotate(var(--r))
+                    scale(var(--s));
+            }
+        }
+
+        .bg-cloud {
+            z-index: 1;
+            animation: drift linear infinite;
+            opacity: 0.8;
+            filter: blur(8px);
+
+            /* preserve your random transforms */
+            transform:
+                translate(var(--mx), var(--my))
+                scaleX(var(--f))
+                rotate(var(--r))
+                scale(var(--s));
+        }
+
+        /* --- PROFILE CARD --- */
+        .hero-content { 
+            z-index: 10; 
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 3rem;
+            border-radius: 50px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            animation: float 6s ease-in-out infinite;
+            max-width: 400px;
+        }
+
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            border: 6px solid white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(1deg); }
+        }
+
+        h1 { color: #4a4a4a; margin: 0; font-size: 2.2rem; }
+        .subtitle { font-size: 1.1rem; color: var(--purple); font-weight: 700; margin: 10px 0; }
+        .tagline { color: #666; line-height: 1.6; font-size: 0.95rem; }
+
+        /* --- INTERACTIVE FOREGROUND --- */
+        .cloud-front {
+            z-index: 20;
+            cursor: pointer;
+            pointer-events: auto;
+            transform: translate(var(--mx), var(--my)) scaleX(var(--f)) rotate(var(--r)) scale(var(--s));
+        }
+
+        .cloud-container.disperse {
+            opacity: 0;
+            transform: translate(var(--mx), var(--my)) scale(2.5) rotate(20deg);
+            filter: blur(40px);
+            pointer-events: none;
+        }
+
+        /* --- SKILLS SECTION --- */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--accent-pink);
+            margin: 60px 0 30px;
+            text-shadow: 2px 2px white;
+        }
+
+        .skills-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            max-width: 1000px;
+            margin: 0 auto 50px;
+            padding: 0 20px;
+        }
+
+        .skill-bubble {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .skill-bubble:hover {
+            transform: scale(1.1);
+            border-color: var(--accent-blue);
+            color: var(--accent-pink);
+        }
+
+        /* --- PORTFOLIO GRID --- */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border-radius: 40px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(255, 133, 161, 0.15);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 4px solid white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-pink);
+        }
+
+        .project-img-wrapper {
+            width: 100%;
+            height: 180px;
+            border-radius: 25px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .project-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .project-card:hover img { transform: scale(1.1); }
+
+        .tag-container { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .view-btn {
+            background: var(--accent-pink);
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            padding: 14px;
+            border-radius: 25px;
+            font-weight: 700;
+            margin-top: auto;
+            transition: 0.2s;
+        }
+
+        /* --- CONTACT SECTION --- */
+        .contact-footer {
+            background: white;
+            width: 100%;
+            padding: 60px 20px;
+            margin-top: 80px;
+            text-align: center;
+            border-radius: 60px 60px 0 0;
+        }
+
+        .contact-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: var(--accent-purple);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .contact-btn:hover { background: var(--accent-pink); transform: translateY(-5px); }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <svg style="display:none">
+            <!-- Design 1 (Original) -->
+            <symbol id="cloud-a" viewBox="0 0 225 108">
+                <path d="M245.874 60.0519C244.844 62.9719 235.934 65.3219 218.004 62.5719C211.274 70.5019 199.364 72.4019 190.704 66.9419C188.494 69.5019 184.704 70.1719 181.814 68.5119C176.774 82.1919 158.164 83.0819 146.684 69.0119C144.174 70.5519 140.864 70.0719 138.704 68.1019C134.344 72.0519 128.054 73.3419 122.594 71.4719C118.514 84.9219 100.174 84.6119 91.3343 76.6419C87.0843 80.0519 80.7243 79.4119 77.0343 75.4019C67.1143 84.4119 49.2743 84.4719 43.0543 71.0619C37.8543 73.3419 31.5643 72.0319 27.5943 67.8219C14.0543 75.3719 2.03432 68.7419 0.234316 59.4119C-0.895684 53.5919 1.96431 46.7119 10.9343 41.5719C7.51431 34.1219 12.5243 25.1519 20.1543 23.9819C17.2643 -7.16808 60.9543 -8.35808 61.0543 22.6719C67.1343 21.5919 72.9843 26.5619 73.5843 32.9619C78.8543 31.1519 84.7143 31.3019 89.9443 33.2719C93.9543 26.5619 101.574 22.6419 109.074 23.3219C109.634 20.2919 110.514 17.6019 111.664 15.2519C111.674 15.2419 111.674 15.2319 111.684 15.2119C111.884 14.8119 112.084 14.4319 112.294 14.0519C123.754 -6.59807 156.794 1.2819 159.444 27.1219C159.464 27.2219 159.474 27.3219 159.474 27.4219C159.564 28.2719 159.614 29.1519 159.624 30.0419C166.624 28.4319 174.184 31.5619 178.424 37.6019C188.364 32.0719 203.634 36.1719 205.674 48.9719C210.334 47.5119 215.594 48.9319 219.064 52.5019C222.954 50.2319 228.074 50.9719 231.284 54.1919C241.664 54.5419 246.784 57.5119 245.874 60.0519Z" fill="white"/>
+                <path opacity="0.3" d="M245.874 60.0521C244.844 62.9721 235.934 65.3221 218.004 62.5721C211.274 70.5021 199.364 72.402 190.704 66.942C188.494 69.502 184.704 70.1721 181.814 68.5121C176.774 82.1921 158.164 83.0821 146.684 69.0121C144.174 70.5521 140.864 70.0721 138.704 68.1021C134.344 72.0521 128.054 73.342 122.594 71.472C118.514 84.922 100.174 84.6121 91.3343 76.6421C87.0843 80.0521 80.7243 79.412 77.0343 75.402C67.1143 84.412 49.2743 84.472 43.0543 71.062C37.8543 73.342 31.5643 72.0321 27.5943 67.8221C14.0543 75.3721 2.03431 68.742 0.234314 59.412C6.03431 65.692 18.8243 67.7121 29.3043 56.2921C32.2243 60.6021 40.8343 64.3721 44.5443 61.8221C48.7243 81.0521 72.4243 79.2321 78.0443 57.9821C82.2843 60.9021 87.9743 59.2021 89.5143 54.8521C95.8643 68.9721 116.864 66.2321 116.894 50.3221C121.134 54.3121 129.464 55.2821 136.234 48.1021C138.244 52.0021 143.674 53.3621 147.764 51.9821C146.934 68.3121 175.684 78.412 178.954 60.532C182.254 65.582 187.074 64.352 188.074 60.002C197.034 68.802 209.164 67.1121 218.074 58.1121C226.954 62.1621 237.614 62.3721 245.874 60.0521Z" fill="#70BDCC"/>
+                <path opacity="0.3" d="M110.594 33.162C108.694 31.802 105.854 33.402 106.034 35.732C100.934 31.112 93.6543 34.972 92.5843 41.192C91.5443 37.862 87.1943 38.502 85.9143 40.112C80.6643 34.952 72.1343 38.062 70.5743 43.562C70.1943 39.362 67.3043 36.322 63.5443 36.582C69.3343 33.852 63.2843 26.082 58.4643 29.272C60.0943 27.512 61.0643 25.072 61.0543 22.672C67.1343 21.592 72.9843 26.562 73.5843 32.962C78.8543 31.152 84.7143 31.302 89.9443 33.272C93.9543 26.562 101.574 22.642 109.074 23.322C108.674 26.682 108.954 30.102 110.594 33.162Z" fill="#70BDCC"/>
+                <path opacity="0.3" d="M112.314 14.232C112.094 14.552 111.884 14.882 111.684 15.212C111.884 14.812 112.084 14.432 112.294 14.052C112.304 14.112 112.314 14.172 112.314 14.232Z" fill="#70BDCC"/>
+                <path opacity="0.3" d="M205.674 48.9719C203.404 49.9319 202.414 51.3919 201.804 52.7819C200.044 50.7219 196.474 50.5319 194.534 52.4119C193.364 46.3219 185.394 44.5319 182.804 49.6919C181.224 43.5819 175.134 42.5019 172.654 44.7219C172.834 37.0819 164.394 34.9419 162.424 41.4719C162.774 37.6419 159.114 35.9819 156.904 37.7419C158.484 35.5619 159.454 32.7319 159.624 30.0419C166.624 28.4319 174.184 31.5619 178.424 37.6019C188.364 32.0719 203.634 36.1719 205.674 48.9719Z" fill="#70BDCC"/>
+            </symbol>
+            
+            <!-- Design 2 (New) -->
+            <symbol id="cloud-b" viewBox="0 0 180 84">
+                <path d="M175.434 75.6433C166.308 82.4613 150.053 79.7233 139.617 76.4593C135.322 84.2753 120.388 84.8333 115.32 76.4703C111.208 77.3293 106.72 76.7063 102.823 74.6983C97.7123 79.1003 90.1753 79.9913 83.7343 77.2853C79.2033 84.0283 69.4333 85.2733 62.6913 80.1303C56.0343 84.8333 46.3073 83.7053 40.0263 77.6393C13.1743 83.9093 -0.44968 73.0443 0.0113201 62.9303C0.35532 55.2753 8.76132 48.0493 25.5963 48.9833C23.1803 43.0993 28.6993 37.4633 34.2713 39.3743C34.0133 37.1943 34.0673 35.1123 34.3783 33.1473C36.7723 18.0093 54.5413 9.82733 67.6933 19.4153C68.1553 19.7373 68.5953 20.0913 69.0353 20.4673C69.1213 20.5313 69.1963 20.5963 69.2823 20.6713C71.3543 15.0023 78.3653 12.7913 83.3903 16.5913C88.9843 -6.82468 124.231 -5.42968 127.034 20.6173C131.683 17.2993 138.586 17.9543 141.936 23.5593C153.327 0.519308 176.25 15.2703 168.069 33.2003C167.06 35.4443 165.546 37.7313 163.474 40.0073H163.485C172.794 38.8373 178.097 51.2273 168.295 54.4693C171.645 55.3603 175.177 57.5503 177.55 60.4713C178.688 61.8673 179.397 63.4453 179.687 65.0663C180.416 68.9433 178.87 73.0773 175.434 75.6433Z" fill="var(--cloud-fill)"/>
+                <path opacity="0.3" d="M175.434 75.6433C166.308 82.4613 150.053 79.7234 139.617 76.4594C135.322 84.2754 120.388 84.8333 115.32 76.4703C111.208 77.3293 106.72 76.7063 102.823 74.6983C97.7123 79.1003 90.1753 79.9913 83.7343 77.2853C79.2033 84.0283 69.4333 85.2733 62.6913 80.1303C56.0343 84.8333 46.3073 83.7053 40.0263 77.6393C13.1743 83.9093 -0.44968 73.0443 0.0113201 62.9303C7.37632 72.3033 28.3553 72.6573 38.3943 64.4223C42.4423 69.3503 49.9573 64.3043 47.7453 59.6873C54.3693 64.3043 61.5743 60.6963 61.8853 53.1163C66.3623 62.2853 79.9223 63.0473 84.2713 54.7693C88.0723 58.2053 92.6783 54.4473 93.5903 49.0793C95.5233 54.3513 100.536 52.8373 101.803 50.5933C101.094 57.6043 108.578 60.3953 110.145 56.6593C110.424 66.4833 125.929 71.5623 131.834 61.8673C133.573 66.1293 139.607 64.9913 140.348 60.9973C148.981 71.3403 173.233 73.6763 179.685 65.0663C180.416 68.9433 178.87 73.0773 175.434 75.6433Z" fill="#70BDCC"/>
+                <path opacity="0.3" d="M168.069 33.2023C167.06 35.4463 165.546 37.7333 163.474 40.0093C161.155 40.6853 159.308 42.2963 158.181 44.4973C156.173 41.3733 151.084 41.3943 149.141 44.5613C150.569 36.9813 139.693 32.8053 135.978 39.7733C135.452 37.8623 132.456 37.2283 131.383 38.9463C131.909 35.2423 128.366 31.8923 124.802 31.9033C125.575 31.1303 126.284 29.7133 126.026 28.6503C130.106 32.9343 137.589 32.2153 141.841 28.1133C148.883 34.0173 161.208 36.7553 168.069 33.2023Z" fill="#70BDCC"/>
+                <path opacity="0.3" d="M71.9883 34.2322C70.5283 35.2202 69.3903 37.3133 69.9053 39.0963C68.3803 38.7743 66.7593 38.8922 65.3103 39.4402C62.0893 31.9032 50.0963 33.8143 49.4423 41.9633C46.5323 38.3663 42.1733 42.6502 41.9373 46.0212C41.3363 42.7362 36.8483 40.0192 34.2713 39.3752C34.0133 37.1952 34.0673 35.1133 34.3783 33.1483C37.4493 34.1683 40.7563 34.8443 43.2573 34.7263C43.6973 31.6663 45.8233 28.4992 48.7973 27.6512C51.7823 26.8032 55.2073 27.8552 57.1933 30.2282C57.6553 28.8432 58.9003 27.5652 60.3503 27.3182C61.7893 27.0822 63.3453 27.6942 64.2263 28.8532C65.9983 26.0292 67.1363 22.7653 67.6943 19.4163C68.1563 19.7383 68.5963 20.0922 69.0363 20.4682C68.2093 23.5602 69.4653 27.1682 72.4183 28.7672C68.7033 28.6282 68.0593 34.1572 71.9883 34.2322Z" fill="#70BDCC"/>
+            </symbol>
+        </svg>
+
+        <!-- Dynamic Clouds injected here or predefined -->
+        <div class="cloud-container huge bg-cloud" style="top: 10%; animation-duration: 55s;"><svg><use href="#cloud-a"/></svg></div>
+        <div class="cloud-container huge bg-cloud" style="top: 25%; animation-duration: 40s;"><svg><use href="#cloud-b"/></svg></div>
+        <div class="cloud-container huge bg-cloud" style="bottom: 15%; animation-duration: 65s;"><svg><use href="#cloud-a"/></svg></div>
+
+        <div class="hero-content">
+            <img src="https://plus.unsplash.com/premium_photo-1739091068214-f9f4adc7faca?q=80&w=1170&auto=format&fit=crop" alt="Profile" class="profile-pic">
+            <h1>Hi, I'm [ <span style="color: var(--accent-purple);">Neha</span> ]!</h1>
+            <p class="subtitle">Creative Developer</p>
+            <p class="tagline">Crafting digital experiences with a touch of magic.</p>
+        </div>
+
+        <div class="cloud-container large cloud-front" style="bottom: 10%; left: 12%;"><svg><use href="#cloud-b"/></svg></div>
+        <div class="cloud-container small cloud-front" style="top: 15%; right: 24%;"><svg><use href="#cloud-a"/></svg></div>
+        <div class="cloud-container small cloud-front" style="bottom: 40%; right: 4%;"><svg><use href="#cloud-b"/></svg></div>
+    </section>
+
+    <!-- Skills Section -->
+    <h2 class="section-title">My Magic Tools</h2>
+    <div class="skills-container">
+        <div class="skill-bubble">Python</div>
+        <div class="skill-bubble">Kivy</div>
+        <div class="skill-bubble">Panda3D</div>
+        <div class="skill-bubble">Analytics</div>
+        <div class="skill-bubble">Machine Learning</div>
+        <div class="skill-bubble">Visualization</div>
+        <div class="skill-bubble">Scikit-Learn</div>
+        <div class="skill-bubble">FastAPI</div>
+        <div class="skill-bubble">UI/UX Design</div>
+        <div class="skill-bubble">Pitching</div>
+        <div class="skill-bubble">Presentation</div>
+    </div>
+
+    <!-- Portfolio Grid -->
+    <h2 class="section-title">The Project Vault</h2>
+    <div class="portfolio-grid">
+        <!-- 1. FastAPI -->
+        <div class="project-card">
+            <div class="project-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=80" alt="Cat Game">
+            </div>
+            <div class="tag-container">
+                <span class="tag">WebSockets</span>
+                <span class="tag">Real-Time</span>
+            </div>
+            <h3>Pet Struggle Royale</h3>
+            <p>A high-stakes virtual pet survival game where every second counts. Don't let your cat sleep forever!</p>
+            <a href="/pet" class="view-btn">Launch Game</a>
+        </div>
+
+        <!-- 2. RL RPS -->
+        <div class="project-card">
+            <div class="project-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1605126511476-3284bef5af50?q=80&w=736&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="AI Robot">
+            </div>
+            <div class="tag-container">
+                <span class="tag" style="background:var(--accent-purple)">AI / RL</span>
+                <span class="tag">Python</span>
+            </div>
+            <h3>Reinforcement RPS</h3>
+            <p>An AI agent that learns your play patterns through reinforcement learning to become an unbeatable opponent.</p>
+            <a href="#" class="view-btn">Play vs AI</a>
+        </div>
+
+        <!-- 3. KNN Music -->
+        <div class="project-card">
+            <div class="project-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=500&q=80" alt="Music">
+            </div>
+            <div class="tag-container">
+                <span class="tag" style="background:var(--accent-purple)">Unsupervised ML</span>
+                <span class="tag">K-Nearest</span>
+            </div>
+            <h3>Music Matcher</h3>
+            <p>Using K-Nearest Neighbors to analyze audio features and recommend tracks based on vibe clusters.</p>
+            <a href="#" class="view-btn">Get Recs</a>
+        </div>
+
+        <!-- 4. Linear Regression -->
+        <div class="project-card">
+            <div class="project-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1666875753105-c63a6f3bdc86?q=80&w=1473&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Data Analytics">
+            </div>
+            <div class="tag-container">
+                <span class="tag" style="background:var(--accent-purple)">Supervised ML</span>
+                <span class="tag">Scikit-Learn</span>
+            </div>
+            <h3>Predictive Analytics</h3>
+            <p>A linear regression model designed to predict trends with high accuracy using supervised learning.</p>
+            <a href="/jewel/lab" class="view-btn">View Model</a>
+        </div>
+
+        <!-- 5. 3D Music Box -->
+        <div class="project-card">
+            <div class="project-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1745904823856-271feb6f1fb1?q=80&w=1632&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Ballerina">
+            </div>
+            <div class="tag-container">
+                <span class="tag">3D Engine</span>
+                <span class="tag">Panda3D</span>
+            </div>
+            <h3>Music Box 3D</h3>
+            <p>A beautiful interactive 3D music box featuring a rotating ballerina and audio synchronization.</p>
+            <a href="#" class="view-btn">Watch Demo</a>
+        </div>
+
+        <!-- 6. Kivy App -->
+        <div class="project-card">
+            <div class="project-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=500&q=80" alt="Mobile App">
+            </div>
+            <div class="tag-container">
+                <span class="tag" style="background:var(--accent-green); color:#555">Mobile</span>
+                <span class="tag">Kivy</span>
+            </div>
+            <h3>Kivy Native App</h3>
+            <p>A cross-platform mobile application focusing on clean UI and smooth interactions using Python.</p>
+            <a href="#" class="view-btn">Get App</a>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <footer class="contact-footer">
+        <h2>Let's Build Something Cute Together!</h2>
+        <p>Currently open for freelance projects and collaborations.</p>
+        <a href="#" class="contact-btn">Say Hello 👋</a>
+        <div style="margin-top: 30px;">
+            <p>Find me on:</p>
+            <span style="font-size: 1.2rem; gap: 15px; display: flex; justify-content: center;">
+                <a href="#" style="color: var(--accent-pink);">GitHub</a>
+                <a href="#" style="color: var(--accent-blue);">LinkedIn</a>
+                <a href="#" style="color: var(--accent-purple);">Twitter</a>
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        const allClouds = document.querySelectorAll('.cloud-container');
+        const foregroundClouds = document.querySelectorAll('.cloud-front');
+
+        allClouds.forEach(cloud => {
+            // Randomize visual properties
+            const randomRotation = Math.floor(Math.random() * 20) - 10;
+            const randomScale = (Math.random() * 0.4) + 0.8;
+            const flip = Math.random() > 0.5 ? 1 : -1; 
+            
+            cloud.style.setProperty('--r', `${randomRotation}deg`);
+            cloud.style.setProperty('--s', randomScale);
+            cloud.style.setProperty('--f', flip);
+
+            // RANDOM DESIGN: Switch between Design A and Design B
+            const useTag = cloud.querySelector('use');
+            if (useTag) {
+                useTag.setAttribute('href', Math.random() > 0.5 ? '#cloud-a' : '#cloud-b');
+            }
+
+            // COLOR TINT: Using CSS variables to avoid "style of undefined" errors
+            if(Math.random() > 0.7) {
+                cloud.style.setProperty('--cloud-fill', '#fdf2f5'); 
+            }
+        });
+
+        // Interactive effects
+        foregroundClouds.forEach(cloud => {
+            cloud.addEventListener('mouseenter', () => {
+                cloud.classList.add('disperse');
+                setTimeout(() => cloud.classList.remove('disperse'), 4000);
+            });
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            const xPct = (e.clientX / window.innerWidth) - 0.5;
+            const yPct = (e.clientY / window.innerHeight) - 0.5;
+            foregroundClouds.forEach((cloud, i) => {
+                cloud.style.setProperty('--mx', `${xPct * (i + 1) * 35}px`);
+                cloud.style.setProperty('--my', `${yPct * (i + 1) * 35}px`);
+            });
+        });
+    </script>
+</body>
+</html>
